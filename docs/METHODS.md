@@ -220,3 +220,69 @@ the risk map. If the model is absent, uniform ignitions are used and labelled as
 the same `runner.advance()` as the experiments (tested to give identical results to `run_scenario`). Controls: run,
 pause, +10 min, +1 h, reset, change weather now. All KPI cards, maps, tables and recommendations are computed from
 that session; nothing is pre-recorded.
+
+## 10. Organiser additions (Adaption AI) and teammate review items
+
+### 10.1 Adaption AI (mandatory platform) — what it does here and what it does not
+Adaption's documented capabilities are language-model data tools (Python SDK `adaption`, API
+`api.prod.adaptionlabs.ai`): dataset upload, Adaptive Data augmentation, evaluation, translation/localisation,
+Autoscientist fine-tuning, chat completions. It does not generate numeric fire/weather data, so it is used for the
+**language layer**, where it is genuinely useful, and never for the physics or the metrics:
+1. **Briefing dataset** (`scripts/build_briefing_dataset.py`): 240 simulated incident snapshots (train seeds
+   1000–1239) → prompt (facts) + reference briefing; 40 hold-out incidents (seeds 2000–2039) are never uploaded.
+   Experiment seeds are not used. All rows are labelled `simulated`.
+2. **Adaptive Data + evaluation** (`scripts/adaption_pipeline.py adapt`): upload, credit estimate first, adapt,
+   download, Adaption's own evaluation. `translate` adds Tamil/Kannada/Malayalam rows.
+3. **Grounded generation** (`fireline/adaption_ai.py`): the dashboard's incident briefing and alert translations
+   come from an Adaption-served model. `briefing.check_grounding` extracts every number from the generated text and
+   rejects it unless each number appears in the simulation facts (identifiers like Z4/ENG-1 excepted); rejected output
+   is shown for transparency and the deterministic template is used.
+4. **Evaluation** (`adaption_pipeline.py eval-briefings`): on hold-out incidents, grounding pass rate, key-fact
+   coverage, latency.
+5. **Offline fallback**: no key / no package / no network → template text, labelled as such. The offline core is
+   unchanged.
+
+### 10.2 Explainable AI and confidence (`scripts/explain_models.py`)
+Exact TreeSHAP (LightGBM `pred_contrib`) on held-out test data for both learned models (mean |SHAP|, signed SHAP for
+positive and negative samples, and per-cell SHAP for the AOI March fire-activity map); reliability tables with expected
+calibration error as the "prediction confidence"; threshold sweeps (precision/recall/F1) with the threshold chosen on
+validation marked (test-optimal value shown only as a reference, never used).
+
+### 10.3 Hazard-aware route planning
+Ground routes are Dijkstra paths on terrain-dependent speed. Burning cells are impassable; cells that the
+no-suppression forecast says the fire reaches within 30 min are crossed 4× slower (soft avoidance, so the final
+approach to a direct-attack cell is still possible). When the fire reaches a planned cell, the unit re-routes to the
+same target if the detour is ≤ 1.5× the remaining route, otherwise it is released for re-tasking. Ablation in
+RESULTS.md: the safety rule changes affected area by +1.7 ha (baseline) and +5.2 ha (L3), neither significant.
+
+### 10.4 Weather intelligence and settlement vulnerability
+A weather change stores the ensemble forecast made from the same state with the old and the new weather (before/after
+maps and areas). Settlements = WorldCover built-up clusters + 100 m buffer, with forecast probability per horizon,
+earliest median ETA, simulated alert level, and a status that separates a *risk estimate* from *fire present in the
+simulation*; neither is a confirmed real emergency.
+
+### 10.5 Tuning set enlarged
+`asset_weight` tuning seeds were increased from 10 to 20 (seeds 0–19) because with 10 seeds the selected weight
+changed between code versions (noise). Evaluation seeds (100–129) were never used for tuning.
+
+### 10.6 Teammate suggestions not adopted (and why)
+"Improve LightGBM performance": no further tuning on the test data (it would leak); the operating threshold remains
+the validation choice. "Fuel constraints" for vehicles: no fuel data or consumption model exists; water capacity,
+refill and crew rest are modelled instead. "Animated progression": the live tab steps the real simulation; no
+pre-rendered animation.
+
+### 10.7 Adaption AI — measured results (19 Dec 2026, model gemma-4-26b-a4b-it served by Adaption)
+- Connectivity check: 9 models listed (reports/adaption/check.json).
+- Grounded briefings on the 40 hold-out incidents (never uploaded): 40/40 accepted, 100 % passed the number check,
+  all three key figures (affected, protected, 120-min forecast) present in every briefing, mean latency 2.8 s
+  (reports/adaption/briefing_eval.json). The number check verifies that no number is invented; it does not verify
+  wording or judgement.
+- qwen3.5-397b returned empty content through the chat endpoint in our test (the template fallback was used), so the
+  default model is gemma-4-26b-a4b-it (override with ADAPTION_MODEL).
+- Alert translation into Tamil, Kannada, Malayalam and Hindi: all 8 samples kept the zone identifiers and numbers
+  (reports/adaption/translation_samples.json). Not reviewed by native speakers.
+- Adaptive Data on the 240-row training briefing dataset: credit estimate 3 credits, ~13 min then a full run (dataset 44891dd4-3559-4948-ad24-07f1f95b456f): 240/240 rows adapted, status succeeded. Adaption's own
+  evaluation: quality grade A -> A, score 9.0 -> 9.5 (+5.6 %), completion quality 9.79 -> 9.98 (+1.9 %), prompt quality
+  8.88 -> 8.99 (+1.2 %), percentile 33 against Adaption's reference set (reports/adaption/adapt.json). The adapted rows are
+  in data/processed/adaption/briefing_train_adapted.csv (SIMULATED source incidents; the enhanced text is AI-generated and
+  has not been grounding-checked row by row). These scores are Adaption's LLM-judged quality metrics, not a fire-model metric.

@@ -19,7 +19,10 @@ Nilgiris, real Copernicus DEM + ESA WorldCover). It integrates:
   counterfactual** (same ignition, weather and duration, stepped in lockstep).
 - **Command-centre dashboard**: live stepping (no playback), change the weather mid-incident, KPI cards, forecast
   contours, protected cells, explainable recommendations, simulated CAP-format evacuation alerts.
-- **Evaluation**: 30 paired scenarios × 5 strategies, bootstrap CIs, Wilcoxon tests, breakdown by condition.
+- **Evaluation**: 30 paired scenarios × 5 strategies, bootstrap CIs, Wilcoxon tests, breakdown by condition, routing ablation.
+- **Explainable AI**: SHAP for both learned models, calibration (confidence), threshold trade-offs, logged reasons for every unit decision.
+- **Hazard-aware routing**: routes avoid cells the fire is predicted to reach within 30 min and re-route when the fire blocks them.
+- **Adaption AI** (organiser requirement): grounded AI briefings, Tamil/Kannada/Malayalam alert text, briefing dataset adapted and evaluated on Adaption, offline fallback.
 
 Results with every number taken from saved outputs: [docs/RESULTS.md](docs/RESULTS.md).
 How to evaluate in 5 minutes: [docs/EVALUATOR_GUIDE.md](docs/EVALUATOR_GUIDE.md).
@@ -56,7 +59,24 @@ ignition maps, reports and experiment results, so the dashboard and the tests ru
 |---|---|---|
 | `FIRMS_MAP_KEY` | only `scripts/fetch_firms.py` (downloading FIRMS again). Free key: https://firms.modaps.eosdis.nasa.gov/api/map_key/ | PowerShell: `$env:FIRMS_MAP_KEY = "<your key>"` · bash: `export FIRMS_MAP_KEY=<your key>` · or a file `.env` in the repo root containing `FIRMS_MAP_KEY=<your key>` (git-ignored). The key is never written to code, logs or outputs. |
 
-Nothing else is required. Streamlit usage statistics are disabled in `.streamlit/config.toml`.
+| `ADAPTION_API_KEY` | Adaption AI features (AI briefing, alert translation, `scripts/adaption_pipeline.py`). Register via the organisers' referral link, then Settings → API keys | PowerShell: `$env:ADAPTION_API_KEY = "<key>"` · bash: `export ADAPTION_API_KEY=<key>` · or `ADAPTION_API_KEY=<key>` in `.env` |
+| `ADAPTION_MODEL` (optional) | choose the Adaption-served model; default = first model the API lists | as above |
+
+Without these keys everything runs offline; Adaption features fall back to labelled templates.
+Streamlit usage statistics are disabled in `.streamlit/config.toml`.
+
+## Adaption AI (organiser requirement)
+
+```powershell
+$env:ADAPTION_API_KEY = "<your key>"
+python scripts\build_briefing_dataset.py            # simulated incident briefings: 240 train + 40 hold-out
+python scripts\adaption_pipeline.py check           # connectivity + models
+python scripts\adaption_pipeline.py adapt           # credit ESTIMATE only
+python scripts\adaption_pipeline.py adapt --yes     # run Adaptive Data on the train split, download, evaluation
+python scripts\adaption_pipeline.py translate --yes --languages ta kn ml
+python scripts\adaption_pipeline.py eval-briefings  # grounded-briefing evaluation on the 40 hold-out incidents
+```
+What it is used for and the safeguards: docs/METHODS.md §10.1.
 
 ## Reproduce everything from raw data (PowerShell; bash is the same with `/`)
 
@@ -68,7 +88,8 @@ $env:FIRMS_MAP_KEY = "<your key>"
 python scripts\fetch_firms.py --bbox 76,11,77,12 --start 2013-01-01 --end 2026-09-30   # ~1000 requests, resumable
 python scripts\build_regional_features.py --dem <Copernicus_DSM_COG_10_N11_00_E076_00_DEM.tif>
 python scripts\train_ignition_model.py                         # -> models\ignition_*, data\processed\ignition_prob.npz
-python scripts\run_experiments.py                              # tuning seeds, then 30 paired scenarios x 5 strategies
+python scripts\run_experiments.py                              # tuning seeds, then 30 paired scenarios x 5 strategies (+ routing ablation)
+python scripts\explain_models.py --ndws <folder>               # SHAP, calibration, threshold sweeps -> reports\explain_*.json
 python scripts\demo_incident.py                                # dashboard default incident -> reports\demo_incident.json
 python -m pytest -q | Tee-Object reports\test_results.txt
 python scripts\make_report.py                                  # regenerates docs\RESULTS.md from saved outputs
@@ -108,6 +129,8 @@ fireline/accounting.py     burned / burning / treated / protected area rules (1 
 fireline/live.py           IncidentSession: live stepping + lockstep counterfactual for the dashboard
 fireline/recommend.py      evidence-backed recommendations
 fireline/alerts.py         simulated CAP-format settlement alerts (nothing is sent)
+fireline/briefing.py       grounded incident briefings + number check
+fireline/adaption_ai.py    Adaption AI client (briefing, translation) with offline fallback
 fireline/models/ignition.py  loads the monthly fire-activity maps (None -> uniform fallback)
 fireline/scenario.py       Scenario (everything shared by paired runs)
 fireline/runner.py         advance() one closed-loop step; run_scenario() -> RunResult (+ counterfactual), containment

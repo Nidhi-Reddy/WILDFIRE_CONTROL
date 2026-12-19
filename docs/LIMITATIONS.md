@@ -29,3 +29,8 @@
     only by authorities (India: NDMA SACHET / cell broadcast).
 13. Single demo incidents can favour any strategy: in the dashboard's default incident the L1 baseline happens to do
     best (reports/demo_incident.json); conclusions come only from the paired experiments.
+14. Adaption AI is used only for text (briefings, translation, dataset adaptation/evaluation). Its outputs depend on
+    an external service and on a model the team does not control; every number is checked against the simulation,
+    but wording and translation quality are not verified by native speakers.
+15. Route hazard avoidance uses the deterministic no-suppression forecast; it does not model smoke, visibility or
+    escape routes.

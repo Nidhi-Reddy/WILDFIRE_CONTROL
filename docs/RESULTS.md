@@ -31,74 +31,84 @@ Chosen for the dashboard: **lightgbm** (higher average precision on the VALIDATI
 
 ## 3. Containment strategies (SIMULATED, 30 paired scenarios, seeds 100–129, areas at 480 min)
 
-asset_weight chosen on tuning seeds 0–9: 0.0. Tuning table: w=0.0: 128.5 ha, 1.7 exposed cells; w=2.0: 135.4 ha, 1.2 exposed cells; w=5.0: 135.2 ha, 1.0 exposed cells; w=15.0: 130.3 ha, 0.9 exposed cells
+asset_weight chosen on tuning seeds 0–9: 0.0. Tuning table: w=0.0: 89.0 ha, 2.0 exposed cells; w=2.0: 92.7 ha, 1.4 exposed cells; w=5.0: 100.8 ha, 1.2 exposed cells; w=15.0: 108.0 ha, 1.6 exposed cells
 
 Mean [bootstrap 95% CI]. Affected = burned + burning. Protected = burned in the matched no-suppression run but still unburned, untreated fuel.
 
 | Strategy | affected_ha | protected_ha | units_deployed | resource_cost | water_l | agent_active_h | travel_km | contained_share |
 |---|---|---|---|---|---|---|---|---|
 | no_suppression | 372.1 [280.7, 470.8] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.00 |
-| baseline | 162.5 [76.1, 259.6] | 200.0 [158.1, 248.6] | 3.3 [2.8, 3.8] | 9.0 [8.3, 9.6] | 8050.0 [4966.7, 11100.0] | 5.3 [3.2, 7.7] | 49.9 [32.7, 68.0] | 0.73 |
-| risk_aware | 131.2 [59.9, 216.0] | 227.6 [183.6, 270.9] | 3.7 [3.2, 4.2] | 9.6 [9.0, 10.1] | 8566.7 [5666.7, 11567.1] | 6.5 [4.0, 9.4] | 51.7 [36.2, 68.8] | 0.73 |
-| dynamic | 131.8 [61.1, 214.9] | 226.3 [186.9, 265.5] | 3.7 [3.2, 4.2] | 9.6 [9.0, 10.2] | 8183.3 [5398.8, 11233.7] | 6.5 [3.9, 9.5] | 52.3 [36.2, 70.7] | 0.73 |
-| resource_optimised | 150.2 [70.7, 241.8] | 211.3 [172.7, 249.4] | 1.9 [1.6, 2.2] | 6.4 [5.8, 7.1] | 6766.7 [4583.3, 9150.0] | 3.1 [1.8, 4.4] | 38.1 [26.2, 51.4] | 0.73 |
+| baseline | 161.9 [76.8, 256.5] | 200.6 [159.6, 247.3] | 3.3 [2.8, 3.8] | 9.0 [8.3, 9.7] | 8166.7 [5082.9, 11234.2] | 5.5 [3.3, 8.0] | 49.8 [33.3, 67.8] | 0.73 |
+| risk_aware | 131.0 [60.3, 213.3] | 227.2 [184.1, 270.8] | 3.6 [3.2, 4.1] | 9.5 [9.0, 10.0] | 8466.7 [5616.2, 11517.1] | 6.3 [3.9, 9.0] | 51.8 [36.4, 69.3] | 0.73 |
+| dynamic | 135.3 [62.4, 222.9] | 223.6 [182.0, 266.3] | 3.7 [3.2, 4.2] | 9.6 [9.1, 10.1] | 8216.7 [5432.5, 11267.5] | 6.6 [4.0, 9.6] | 52.9 [36.5, 71.3] | 0.73 |
+| resource_optimised | 147.1 [68.3, 236.9] | 214.1 [173.9, 254.0] | 2.1 [1.7, 2.5] | 6.7 [6.0, 7.4] | 7433.3 [4932.9, 10166.7] | 3.7 [2.3, 5.4] | 43.2 [28.4, 59.4] | 0.73 |
 
-Medians [IQR]: no_suppression: affected 296 [139–597] ha; baseline: affected 6 [4–220] ha; risk_aware: affected 6 [4–162] ha; dynamic: affected 6 [4–175] ha; resource_optimised: affected 6 [5–304] ha
+Medians [IQR]: no_suppression: affected 296 [139–597] ha; baseline: affected 6 [4–217] ha; risk_aware: affected 6 [4–154] ha; dynamic: affected 6 [4–202] ha; resource_optimised: affected 6 [4–199] ha
 
 ### Paired comparisons (difference = strategy − reference; better/worse counted in the metric's own direction)
 
 | Comparison | Metric | Mean diff [95% CI] | Better | Worse | Ties | Wilcoxon p |
 |---|---|---|---|---|---|---|
-| risk_aware_vs_baseline | affected_ha | -31.4 [-70.7, 6.9] | 11 | 5 | 14 | 0.0742 |
-| risk_aware_vs_baseline | protected_ha | 27.6 [-10.1, 65.9] | 11 | 14 | 5 | 0.5 |
-| risk_aware_vs_baseline | containment_time_min_censored | -6.0 [-33.3, 15.0] | 5 | 4 | 21 | 0.984 |
-| risk_aware_vs_baseline | units_deployed | 0.4 [0.2, 0.7] | 1 | 11 | 18 | 0.00488 |
-| risk_aware_vs_baseline | resource_cost | 0.6 [0.3, 1.0] | 1 | 11 | 18 | 0.00195 |
-| risk_aware_vs_baseline | water_l | 516.7 [-833.3, 1683.3] | 4 | 14 | 12 | 0.0443 |
-| risk_aware_vs_baseline | agent_active_h | 1.2 [0.3, 2.2] | 3 | 18 | 9 | 0.00542 |
-| risk_aware_vs_baseline | travel_km | 1.8 [-7.3, 8.8] | 11 | 17 | 2 | 0.0564 |
-| risk_aware_vs_baseline | protected_per_cost | -0.6 [-5.2, 3.7] | 10 | 16 | 4 | 0.461 |
-| dynamic_vs_baseline | affected_ha | -30.8 [-63.9, 2.5] | 12 | 2 | 16 | 0.0238 |
-| dynamic_vs_baseline | protected_ha | 26.3 [-8.6, 59.5] | 12 | 15 | 3 | 0.63 |
-| dynamic_vs_baseline | containment_time_min_censored | -14.0 [-41.7, 6.0] | 5 | 3 | 22 | 0.328 |
-| dynamic_vs_baseline | units_deployed | 0.4 [0.2, 0.7] | 0 | 11 | 19 | 0.000977 |
-| dynamic_vs_baseline | resource_cost | 0.6 [0.3, 1.0] | 0 | 11 | 19 | 0.000977 |
-| dynamic_vs_baseline | water_l | 133.3 [-1167.1, 1167.1] | 5 | 16 | 9 | 0.059 |
-| dynamic_vs_baseline | agent_active_h | 1.2 [0.1, 2.4] | 6 | 15 | 9 | 0.0558 |
-| dynamic_vs_baseline | travel_km | 2.5 [-6.4, 9.7] | 10 | 19 | 1 | 0.0243 |
-| dynamic_vs_baseline | protected_per_cost | -0.6 [-4.9, 3.3] | 11 | 16 | 3 | 0.581 |
-| resource_optimised_vs_baseline | affected_ha | -12.3 [-44.2, 20.3] | 8 | 8 | 14 | 0.501 |
-| resource_optimised_vs_baseline | protected_ha | 11.3 [-21.6, 43.2] | 12 | 15 | 3 | 0.895 |
-| resource_optimised_vs_baseline | containment_time_min_censored | -4.0 [-34.0, 18.3] | 4 | 6 | 20 | 0.912 |
-| resource_optimised_vs_baseline | units_deployed | -1.3 [-1.8, -1.0] | 22 | 0 | 8 | 2.83e-05 |
-| resource_optimised_vs_baseline | resource_cost | -2.5 [-3.2, -1.8] | 23 | 0 | 7 | 2.29e-05 |
-| resource_optimised_vs_baseline | water_l | -1283.3 [-2833.3, 33.3] | 10 | 11 | 9 | 0.244 |
-| resource_optimised_vs_baseline | agent_active_h | -2.3 [-3.9, -1.0] | 19 | 8 | 3 | 0.00736 |
-| resource_optimised_vs_baseline | travel_km | -11.7 [-21.6, -3.5] | 20 | 10 | 0 | 0.00761 |
-| resource_optimised_vs_baseline | protected_per_cost | 10.7 [5.3, 16.5] | 22 | 7 | 1 | 9.82e-05 |
-| resource_optimised_vs_dynamic | affected_ha | 18.5 [5.1, 34.5] | 1 | 10 | 19 | 0.00879 |
-| resource_optimised_vs_dynamic | protected_ha | -15.0 [-29.9, -2.8] | 11 | 11 | 8 | 0.283 |
-| resource_optimised_vs_dynamic | containment_time_min_censored | 10.0 [0.7, 23.0] | 1 | 4 | 25 | nan |
-| resource_optimised_vs_dynamic | units_deployed | -1.8 [-2.2, -1.4] | 27 | 0 | 3 | 4.01e-06 |
-| resource_optimised_vs_dynamic | resource_cost | -3.2 [-3.7, -2.6] | 27 | 0 | 3 | 4.67e-06 |
-| resource_optimised_vs_dynamic | water_l | -1416.7 [-2517.1, -483.3] | 15 | 5 | 10 | 0.0327 |
-| resource_optimised_vs_dynamic | agent_active_h | -3.4 [-5.5, -1.8] | 23 | 4 | 3 | 9.87e-05 |
-| resource_optimised_vs_dynamic | travel_km | -14.2 [-21.6, -8.3] | 24 | 3 | 3 | 3.73e-07 |
-| resource_optimised_vs_dynamic | protected_per_cost | 11.4 [7.1, 15.8] | 25 | 2 | 3 | 5.53e-06 |
+| risk_aware_vs_baseline | affected_ha | -30.9 [-66.9, 5.2] | 11 | 4 | 15 | 0.0832 |
+| risk_aware_vs_baseline | protected_ha | 26.7 [-8.1, 62.0] | 11 | 14 | 5 | 0.544 |
+| risk_aware_vs_baseline | containment_time_min_censored | -10.7 [-38.0, 8.3] | 5 | 3 | 22 | 0.359 |
+| risk_aware_vs_baseline | units_deployed | 0.3 [0.1, 0.6] | 1 | 9 | 20 | 0.0176 |
+| risk_aware_vs_baseline | resource_cost | 0.5 [0.2, 0.9] | 1 | 9 | 20 | 0.00586 |
+| risk_aware_vs_baseline | water_l | 300.0 [-866.7, 1300.4] | 5 | 14 | 11 | 0.125 |
+| risk_aware_vs_baseline | agent_active_h | 0.8 [0.1, 1.5] | 4 | 17 | 9 | 0.0165 |
+| risk_aware_vs_baseline | travel_km | 2.0 [-6.9, 8.9] | 11 | 17 | 2 | 0.0815 |
+| risk_aware_vs_baseline | protected_per_cost | -0.4 [-4.6, 3.6] | 10 | 16 | 4 | 0.501 |
+| dynamic_vs_baseline | affected_ha | -26.5 [-60.0, 2.1] | 13 | 2 | 15 | 0.0134 |
+| dynamic_vs_baseline | protected_ha | 23.1 [-5.0, 55.6] | 12 | 15 | 3 | 0.523 |
+| dynamic_vs_baseline | containment_time_min_censored | -14.3 [-39.3, 1.0] | 5 | 2 | 23 | 0.219 |
+| dynamic_vs_baseline | units_deployed | 0.4 [0.2, 0.6] | 0 | 9 | 21 | 0.00391 |
+| dynamic_vs_baseline | resource_cost | 0.6 [0.3, 0.9] | 0 | 9 | 21 | 0.00391 |
+| dynamic_vs_baseline | water_l | 50.0 [-1066.7, 883.7] | 6 | 15 | 9 | 0.209 |
+| dynamic_vs_baseline | agent_active_h | 1.1 [0.2, 2.1] | 5 | 16 | 9 | 0.0218 |
+| dynamic_vs_baseline | travel_km | 3.1 [-5.4, 9.3] | 7 | 22 | 1 | 0.000368 |
+| dynamic_vs_baseline | protected_per_cost | -0.9 [-4.6, 2.8] | 10 | 17 | 3 | 0.355 |
+| resource_optimised_vs_baseline | affected_ha | -14.7 [-41.6, 13.7] | 11 | 6 | 13 | 0.136 |
+| resource_optimised_vs_baseline | protected_ha | 13.6 [-14.2, 40.9] | 14 | 13 | 3 | 0.239 |
+| resource_optimised_vs_baseline | containment_time_min_censored | -8.0 [-37.0, 13.0] | 4 | 5 | 21 | 0.75 |
+| resource_optimised_vs_baseline | units_deployed | -1.2 [-1.6, -0.8] | 21 | 1 | 8 | 6.21e-05 |
+| resource_optimised_vs_baseline | resource_cost | -2.3 [-3.0, -1.6] | 22 | 1 | 7 | 2.82e-05 |
+| resource_optimised_vs_baseline | water_l | -733.3 [-2066.7, 317.1] | 8 | 13 | 9 | 0.889 |
+| resource_optimised_vs_baseline | agent_active_h | -1.8 [-3.3, -0.6] | 19 | 8 | 3 | 0.0116 |
+| resource_optimised_vs_baseline | travel_km | -6.6 [-16.2, 0.8] | 15 | 15 | 0 | 0.339 |
+| resource_optimised_vs_baseline | protected_per_cost | 10.4 [5.5, 15.9] | 22 | 7 | 1 | 5.34e-05 |
+| resource_optimised_vs_dynamic | affected_ha | 11.8 [1.5, 25.5] | 2 | 9 | 19 | 0.0703 |
+| resource_optimised_vs_dynamic | protected_ha | -9.5 [-21.5, -0.5] | 12 | 9 | 9 | 0.794 |
+| resource_optimised_vs_dynamic | containment_time_min_censored | 6.3 [-2.7, 18.3] | 2 | 3 | 25 | nan |
+| resource_optimised_vs_dynamic | units_deployed | -1.6 [-2.0, -1.3] | 26 | 0 | 4 | 5.42e-06 |
+| resource_optimised_vs_dynamic | resource_cost | -2.9 [-3.5, -2.3] | 26 | 0 | 4 | 6.89e-06 |
+| resource_optimised_vs_dynamic | water_l | -783.3 [-1683.3, -33.3] | 14 | 8 | 8 | 0.203 |
+| resource_optimised_vs_dynamic | agent_active_h | -2.9 [-4.8, -1.4] | 22 | 4 | 4 | 0.000131 |
+| resource_optimised_vs_dynamic | travel_km | -9.6 [-15.3, -5.1] | 20 | 6 | 4 | 8.16e-05 |
+| resource_optimised_vs_dynamic | protected_per_cost | 11.3 [7.0, 15.6] | 24 | 2 | 4 | 1.49e-07 |
+
+### Ablation: hazard-aware routing (units avoid cells predicted to burn within 30 min)
+
+| Strategy | Affected ha with / without | Travel km with / without | Paired diff affected (with − without) [95% CI], p |
+|---|---|---|---|
+| baseline | 161.9 / 160.1 | 49.8 / 50.2 | 1.7 [0.0, 4.2], p = 0.234 |
+| dynamic | 135.3 / 130.1 | 52.9 / 52.6 | 5.2 [-4.1, 16.5], p = 0.322 |
+
+Without the routing safety rule, dynamic vs baseline affected area: -30.0 ha (better 12, worse 2, p = 0.0202).
+
 
 ### By condition (mean ha)
 
 | condition | value | n_scenarios | no_suppression: affected | baseline: affected | baseline: protected | risk_aware: affected | risk_aware: protected | dynamic: affected | dynamic: protected | resource_optimised: affected | resource_optimised: protected |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| wind_class | moderate (<7 m/s) | 16 | 201.6 | 23.2 | 172.4 | 10.2 | 184.1 | 8.3 | 186.5 | 9.0 | 187.4 |
-| wind_class | strong (>=7 m/s) | 14 | 566.9 | 321.8 | 231.6 | 269.4 | 277.2 | 272.9 | 271.8 | 311.6 | 238.5 |
-| shift | steady wind | 16 | 273.3 | 96.3 | 168.9 | 70.9 | 191.4 | 59.8 | 203.4 | 71.4 | 193.7 |
-| shift | wind shift | 14 | 484.9 | 238.2 | 235.5 | 200.0 | 268.9 | 214.0 | 252.4 | 240.3 | 231.4 |
-| dryness | dry (RH>=20%) | 20 | 370.6 | 171.4 | 189.8 | 141.8 | 213.9 | 146.5 | 208.7 | 168.3 | 191.2 |
-| dryness | very dry (RH<20%) | 10 | 375.0 | 144.8 | 220.5 | 109.8 | 254.9 | 102.3 | 261.5 | 114.1 | 251.4 |
-| ignition_fuel | crop | 7 | 297.0 | 144.1 | 144.3 | 73.9 | 205.4 | 112.9 | 167.7 | 142.3 | 143.6 |
-| ignition_fuel | grass | 7 | 678.1 | 438.7 | 223.9 | 408.3 | 248.6 | 380.4 | 273.7 | 410.7 | 248.1 |
-| ignition_fuel | tree | 16 | 271.0 | 49.8 | 213.9 | 35.0 | 228.1 | 31.2 | 231.2 | 39.8 | 224.8 |
+| wind_class | moderate (<7 m/s) | 16 | 201.6 | 22.9 | 172.8 | 10.0 | 184.6 | 8.2 | 186.9 | 8.9 | 187.8 |
+| wind_class | strong (>=7 m/s) | 14 | 566.9 | 320.6 | 232.4 | 269.2 | 276.0 | 280.6 | 265.6 | 305.1 | 244.3 |
+| shift | steady wind | 16 | 273.3 | 97.3 | 167.9 | 69.0 | 193.4 | 71.2 | 192.9 | 75.6 | 188.9 |
+| shift | wind shift | 14 | 484.9 | 235.6 | 237.9 | 201.8 | 265.9 | 208.6 | 258.7 | 228.9 | 242.9 |
+| dryness | dry (RH>=20%) | 20 | 370.6 | 174.2 | 186.7 | 143.9 | 211.2 | 150.7 | 205.8 | 164.2 | 194.6 |
+| dryness | very dry (RH<20%) | 10 | 375.0 | 137.2 | 228.4 | 105.1 | 259.3 | 104.7 | 259.3 | 112.9 | 253.3 |
+| ignition_fuel | crop | 7 | 297.0 | 147.1 | 140.4 | 77.1 | 201.9 | 122.3 | 159.6 | 117.9 | 164.3 |
+| ignition_fuel | grass | 7 | 678.1 | 433.9 | 228.7 | 404.1 | 250.7 | 379.9 | 275.4 | 434.1 | 227.7 |
+| ignition_fuel | tree | 16 | 271.0 | 49.3 | 214.6 | 35.0 | 228.1 | 34.1 | 229.0 | 34.4 | 230.0 |
 
 ## 4. Demo incident (dashboard default)
 
@@ -107,12 +117,18 @@ Ignition row 40 col 44; wind 8 m/s from 78°, 25 °C, RH 21 %; +90° wind shift 
 | Strategy | Affected ha | Protected ha | Units deployed | Cost | Water L | Contained |
 |---|---|---|---|---|---|---|
 | no_suppression | 582 | 0 | 0 | 0 | 0 | False |
-| baseline | 104 | 449 | 5 | 11 | 15500 | False |
-| risk_aware | 314 | 228 | 6 | 12 | 23000 | False |
-| dynamic | 386 | 163 | 6 | 12 | 22000 | False |
-| resource_optimised | 442 | 125 | 3 | 9 | 19500 | False |
+| baseline | 122 | 436 | 5 | 11 | 14500 | False |
+| risk_aware | 349 | 191 | 6 | 12 | 23000 | False |
+| dynamic | 346 | 200 | 6 | 12 | 23000 | False |
+| resource_optimised | 410 | 158 | 3 | 9 | 20500 | False |
 
-## 5. Grid summary
+## 5. Adaption AI (language layer)
+
+Grounded briefings on 40 hold-out incidents with `gemma-4-26b-a4b-it`: accepted 40, number-check pass rate 100%, key-fact coverage 100%, mean latency 2.8 s, mean 100 words.
+Adaptive Data run: dataset 44891dd4-3559-4948-ad24-07f1f95b456f, rows ingested 240, estimate 3.0 credits, adapted rows downloaded 240; Adaption evaluation (LLM-judged text quality): {"grade_before": "A", "grade_after": "A", "score_before": 9.0, "score_after": 9.5, "percentile_after": 33.0, "improvement_percent": 5.6}
+Alert translations: 8 samples (hi, kn, ml, ta), accepted 8; machine translation via Adaption AI; numbers/identifiers verified; wording NOT reviewed by native speakers.
+
+## 6. Grid summary
 
 ```json
 {
@@ -140,39 +156,39 @@ Ignition row 40 col 44; wind 8 m/s from 78°, 25 °C, RH 21 %; +90° wind shift 
 }
 ```
 
-## 6. Test suite
+## 7. Test suite
 
 ```
-thetic_plane PASSED          [ 14%]
-tests/test_core.py::test_downwind_spreads_further_than_upwind PASSED     [ 17%]
-tests/test_core.py::test_nonburnable_never_burns_and_state_is_conserved PASSED [ 20%]
-tests/test_core.py::test_deterministic_with_same_inputs PASSED           [ 23%]
-tests/test_core.py::test_drier_and_windier_burns_more PASSED             [ 26%]
-tests/test_core.py::test_fireline_blocks_low_intensity_fire PASSED       [ 29%]
-tests/test_core.py::test_agents_respect_constraints PASSED               [ 32%]
-tests/test_core.py::test_containment_definitions PASSED                  [ 35%]
-tests/test_final.py::test_forecast_probabilities_and_monotone_area PASSED [ 38%]
-tests/test_final.py::test_forecast_member0_matches_deterministic_simulator PASSED [ 41%]
-tests/test_final.py::test_forecast_does_not_mutate_live_state PASSED     [ 44%]
-tests/test_final.py::test_area_breakdown_no_double_counting PASSED       [ 47%]
-tests/test_final.py::test_counterfactual_is_matched_no_suppression_run PASSED [ 50%]
-tests/test_final.py::test_protected_mask_cells_are_unburned_untreated_fuel PASSED [ 52%]
-tests/test_final.py::test_enumerate_fleets_count PASSED                  [ 55%]
-tests/test_final.py::test_fleet_sweep_choice_meets_target_and_pareto PASSED [ 58%]
-tests/test_final.py::test_sweep_does_not_mutate_live_session PASSED      [ 61%]
-tests/test_final.py::test_reserved_units_are_never_tasked PASSED         [ 64%]
-tests/test_final.py::test_set_active_fleet PASSED                        [ 67%]
-tests/test_final.py::test_live_session_matches_batch_runner PASSED       [ 70%]
-tests/test_final.py::test_weather_change_applies_to_strategy_and_counterfactual PASSED [ 73%]
-tests/test_final.py::test_projections_ordered PASSED                     [ 76%]
-tests/test_final.py::test_recommendations_are_evidence_backed PASSED     [ 79%]
-tests/test_final.py::test_alert_levels_from_forecast PASSED              [ 82%]
-tests/test_final.py::test_fetch_firms_requires_key_and_never_prints_it PASSED [ 85%]
-tests/test_final.py::test_ignition_feature_builders_have_no_future_leakage PASSED [ 88%]
-tests/test_final.py::test_ignition_map_if_trained PASSED                 [ 91%]
-tests/test_final.py::test_burn_probability_accepts_ignition_weights PASSED [ 94%]
+hout_key PASSED [ 34%]
+tests/test_extensions.py::test_adaption_output_accepted_only_if_grounded PASSED [ 36%]
+tests/test_extensions.py::test_fetch_keys_never_in_repo_files PASSED     [ 38%]
+tests/test_extensions.py::test_briefing_dataset_splits_do_not_overlap PASSED [ 40%]
+tests/test_extensions.py::test_routes_avoid_predicted_fire_zone PASSED   [ 43%]
+tests/test_extensions.py::test_weather_change_before_after_comparison PASSED [ 45%]
+tests/test_extensions.py::test_explanations_present_and_consistent PASSED [ 47%]
+tests/test_extensions.py::test_alert_text_accepts_live_alert_objects PASSED [ 50%]
+tests/test_final.py::test_forecast_probabilities_and_monotone_area PASSED [ 52%]
+tests/test_final.py::test_forecast_member0_matches_deterministic_simulator PASSED [ 54%]
+tests/test_final.py::test_forecast_does_not_mutate_live_state PASSED     [ 56%]
+tests/test_final.py::test_area_breakdown_no_double_counting PASSED       [ 59%]
+tests/test_final.py::test_counterfactual_is_matched_no_suppression_run PASSED [ 61%]
+tests/test_final.py::test_protected_mask_cells_are_unburned_untreated_fuel PASSED [ 63%]
+tests/test_final.py::test_enumerate_fleets_count PASSED                  [ 65%]
+tests/test_final.py::test_fleet_sweep_choice_meets_target_and_pareto PASSED [ 68%]
+tests/test_final.py::test_sweep_does_not_mutate_live_session PASSED      [ 70%]
+tests/test_final.py::test_reserved_units_are_never_tasked PASSED         [ 72%]
+tests/test_final.py::test_set_active_fleet PASSED                        [ 75%]
+tests/test_final.py::test_live_session_matches_batch_runner PASSED       [ 77%]
+tests/test_final.py::test_weather_change_applies_to_strategy_and_counterfactual PASSED [ 79%]
+tests/test_final.py::test_projections_ordered PASSED                     [ 81%]
+tests/test_final.py::test_recommendations_are_evidence_backed PASSED     [ 84%]
+tests/test_final.py::test_alert_levels_from_forecast PASSED              [ 86%]
+tests/test_final.py::test_fetch_firms_requires_key_and_never_prints_it PASSED [ 88%]
+tests/test_final.py::test_ignition_feature_builders_have_no_future_leakage PASSED [ 90%]
+tests/test_final.py::test_ignition_map_if_trained PASSED                 [ 93%]
+tests/test_final.py::test_burn_probability_accepts_ignition_weights PASSED [ 95%]
 tests/test_final.py::test_hour12_inspect_on_synthetic_points PASSED      [ 97%]
 tests/test_final.py::test_end_to_end_all_strategies_same_scenario PASSED [100%]
 
-============================= 34 passed in 45.73s ==============================
+======================== 44 passed in 64.18s (0:01:04) =========================
 ```

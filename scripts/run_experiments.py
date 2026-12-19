@@ -41,6 +41,12 @@ def _run_seed(s):
     for st in STRATEGIES:
         m = run_scenario(grid, L, cfg, sc, st, record=False).metrics
         rows.append({"scenario": sc.id, "seed": s, "strategy": st, "notes": sc.notes, **w, **cond, **m})
+    # ablation: hazard-aware routing switched off (same scenario)
+    import copy
+    c0 = copy.deepcopy(cfg); c0["agents"]["route_safety_min"] = 0
+    for st in ("baseline", "dynamic"):
+        m = run_scenario(grid, L, c0, sc, st, record=False).metrics
+        rows.append({"scenario": sc.id, "seed": s, "strategy": st + "__no_route_safety", "notes": sc.notes, **w, **cond, **m})
     return rows
 
 
@@ -113,6 +119,15 @@ def main():
         S["paired_tests"][f"{st}_vs_baseline"] = paired(df[df.strategy == st].set_index("seed"), base, metrics, lower)
     S["paired_tests"]["resource_optimised_vs_dynamic"] = paired(df[df.strategy == "resource_optimised"].set_index("seed"),
                                                                 df[df.strategy == "dynamic"].set_index("seed"), metrics, lower)
+    S["ablation_route_safety"] = {}
+    for st in ("baseline", "dynamic"):
+        on = df[df.strategy == st].set_index("seed"); off = df[df.strategy == st + "__no_route_safety"].set_index("seed")
+        S["ablation_route_safety"][st] = {"with_safety_mean": {m: float(on[m].mean()) for m in ["affected_ha", "travel_km", "agent_active_h"]},
+                                          "without_safety_mean": {m: float(off[m].mean()) for m in ["affected_ha", "travel_km", "agent_active_h"]},
+                                          "paired_on_minus_off": paired(on, off, ["affected_ha", "travel_km", "agent_active_h"], lower)}
+    S["ablation_route_safety"]["dynamic_vs_baseline_without_safety"] = paired(
+        df[df.strategy == "dynamic__no_route_safety"].set_index("seed"), df[df.strategy == "baseline__no_route_safety"].set_index("seed"),
+        ["affected_ha", "protected_ha"], lower)
     for cond in ["wind_class", "shift", "dryness", "ignition_fuel"]:
         for val, g in df.groupby(cond):
             row = {"condition": cond, "value": val, "n_scenarios": int(g.seed.nunique())}

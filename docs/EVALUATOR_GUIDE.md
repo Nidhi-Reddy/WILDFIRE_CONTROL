@@ -14,7 +14,9 @@ left alone, and how many resources that costs.
 | How many resources are needed? Can we protect more with fewer? | "Run fleet optimisation": minimum fleet, Pareto front, efficiency curve |
 | Which locations first? | priority zones, unit assignments with their reasons |
 | What if wind/weather changes? | "Change the weather NOW" → forecast, zones, fleet and tasks are recomputed |
-| Who must be warned? | simulated settlement alerts (EVACUATE / WARNING / WATCH, CAP format, nothing sent) |
+| Who must be warned? | simulated settlement alerts (EVACUATE / WARNING / WATCH, CAP format, nothing sent); Vulnerability & routes tab |
+| Why did the system decide this? | Explainable AI tab (SHAP, confidence, unit decision reasons) |
+| Where does Adaption AI come in? | AI briefing panel under the map and the Adaption AI tab (grounded text, local-language alerts, dataset adaptation) |
 
 **Demo story (about 3 minutes)**
 1. Command centre: press **+1 h**. Units dispatch after the 60-min detection/dispatch delay; KPI cards, forecast
@@ -36,13 +38,14 @@ left alone, and how many resources that costs.
   PR-AUC 0.057 vs climatology 0.046 and logistic regression 0.052, ROC-AUC 0.896, base rate 0.33 % of cell-months.
   That is about 17× better than chance but a modest gain over climatology: fire activity here is driven mostly by
   season and past fire history. It is an activity proxy, not verified ignition points.
-- Strategies (simulated, 30 scenarios, areas at 480 min): no suppression 372 ha mean affected. L1 baseline 163 ha,
-  L2 131 ha, L3 132 ha (L3 vs L1 −31 ha, better in 12, worse in 2, Wilcoxon p = 0.024). L2/L3 use slightly more
-  units and water.
-- L4 resource-optimised: 150 ha affected using 1.9 units on average vs 3.7 for L3 (−1.8 units, better in 27 of 30,
-  p < 0.001), −3.4 unit-hours, −14 km travel, −1.4 kL water, about twice the protected area per cost unit. The price
-  is +18.5 ha more affected than L3 (p = 0.009). It answers "cheapest fleet that keeps most of the benefit", not
-  "least damage".
+- Strategies (simulated, 30 scenarios, areas at 480 min): no suppression 372 ha mean affected. L1 baseline 162 ha,
+  L2 131 ha, L3 135 ha (L3 vs L1 −26.5 ha, better in 13, worse in 2, Wilcoxon p = 0.013). L2/L3 use slightly more
+  units and travel.
+- L4 resource-optimised: 147 ha affected using 2.1 units on average vs 3.7 for L3 (−1.6 units, better in 26 of 30,
+  p < 0.001), −2.9 unit-hours, −9.6 km travel. The price is +11.8 ha more affected than L3 (p = 0.07). It answers
+  "cheapest fleet that keeps most of the benefit", not "least damage".
+- Hazard-aware routing (units avoid cells predicted to burn within 30 min) costs +1.7 ha (L1) and +5.2 ha (L3) on
+  average, neither significant: safety at a small, statistically undetectable cost.
 - Most fires are caught by every strategy (median affected 6 ha); differences come from the fires that escape
   initial attack. These are outcomes inside our model, not validated real-world effectiveness.
 

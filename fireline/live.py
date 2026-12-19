@@ -32,6 +32,7 @@ class IncidentSession:
         self.cell_ha = grid.cell_m ** 2 / 1e4
         self.frames, self.cf_frames, self.agent_frames, self.kpi_log = [], [], [], []
         self.events = []
+        self.weather_comparison = None
         self._fc_cache = {}
         self._record()
 
@@ -48,11 +49,17 @@ class IncidentSession:
         return Weather(**self.weather[min(self.t, len(self.weather) - 1)])
 
     def set_weather(self, **changes):
-        """Change weather from the current step to the end (both runs). Logged as an event."""
+        """Change weather from the current step to the end (both runs). Logged as an event. Keeps the forecast made
+        with the OLD weather and the one with the NEW weather from the same state (before/after comparison)."""
+        old_w = self.current_weather().to_dict()
+        before = self.forecast(members=12, seed=1)
         for i in range(self.t, len(self.weather)):
             self.weather[i].update({k: float(v) for k, v in changes.items()})
         self.events.append({"t_min": self.sim.state.t_min, "event": "weather change", **changes})
         self._fc_cache.clear()
+        after = self.forecast(members=12, seed=1)
+        self.weather_comparison = {"t_min": self.sim.state.t_min, "old": old_w, "new": self.current_weather().to_dict(),
+                                   "before": before, "after": after}
 
     def step(self, n=1):
         for _ in range(n):

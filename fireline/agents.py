@@ -40,6 +40,7 @@ class Agent:
     refused: int = 0
     reserved: bool = False             # held in reserve by a resource-limiting strategy (not dispatched)
     tasks: int = 0                     # assignments accepted (a unit with tasks > 0 counts as deployed)
+    reroutes: int = 0
 
     @property
     def available(self):
@@ -49,7 +50,8 @@ class Agent:
         return {"id": self.id, "kind": self.kind, "r": self.r, "c": self.c, "status": self.status,
                 "target": list(self.target) if self.target else None, "capacity": round(self.capacity, 1),
                 "cooldown_left": round(self.cooldown_left, 1), "travel_km": round(self.travel_m / 1000, 3),
-                "reserved": self.reserved, "water_used_l": round(self.water_used_l, 1), "tasks": self.tasks}
+                "reserved": self.reserved, "water_used_l": round(self.water_used_l, 1), "tasks": self.tasks,
+                "reroutes": self.reroutes, "path": [list(map(int, p)) for p in self.path]}
 
 
 class TravelModel:
@@ -74,6 +76,7 @@ class TravelModel:
         eng_v = np.where(gentle & (lc == 10), ec.get("forest_speed_kmh", 0.0), eng_v)
         self.speed = {"crew": crew_v, "engine": eng_v}
         self._idx = np.arange(H * W).reshape(H, W)
+        self.slow = None                                # hazard mask set by AgentManager.blocked()
 
     def times_from(self, kind: str, r: int, c: int, blocked: np.ndarray) -> np.ndarray:
         H, W = self.H, self.W
@@ -82,6 +85,8 @@ class TravelModel:
             rr, cc = np.mgrid[0:H, 0:W]
             return np.hypot(rr - r, cc - c) * self.grid.cell_m / v
         v = self.speed[kind].copy() / 3.6  # m/s
+        if self.slow is not None:                      # cells the fire is predicted to reach soon: avoid (not forbidden)
+            v[self.slow] /= self.cfg["agents"].get("hazard_penalty", 4.0)
         v[blocked] = 0
         v[r, c] = max(v[r, c], 0.5)
         rows, cols, w = [], [], []
@@ -140,7 +145,22 @@ class AgentManager:
         return pts
 
     def blocked(self, sim):
+        """Burning cells are impassable for ground units. Side effect: refreshes the travel model's hazard mask
+        (cells the fire is predicted to reach within `route_safety_min`), which routes avoid by a time penalty."""
+        self.travel.slow = self.hazard(sim)
         return sim.state.state == BURNING
+
+    def hazard(self, sim):
+        key = (id(sim.state), sim.state.step, int(sim.state.state.sum()))
+        if getattr(self, "_hz_key", None) != key:
+            mins = self.cfg["agents"].get("route_safety_min", 0)
+            if mins and (sim.state.state == BURNING).any():
+                arr = sim.forecast(max(1, int(np.ceil(mins / (self.cfg["grid"]["step_s"] / 60)))))
+                self._hz = np.isfinite(arr) & (arr <= mins)
+            else:
+                self._hz = np.zeros(self.grid.shape, bool)
+            self._hz_key = key
+        return self._hz
 
     def work_minutes(self, agent: Agent, action: str) -> float:
         A = self.cfg["agents"]
@@ -213,8 +233,21 @@ class AgentManager:
             while a.path and budget > 0:
                 nr, nc = a.path[0]
                 if a.kind != "helicopter" and blocked[nr, nc]:
-                    a.target, a.path, a.status = None, [], IDLE
-                    break
+                    # fire moved onto the route: re-route to the same target, drop the task only if no route exists
+                    b2 = blocked.copy(); b2[tr, tc] = False
+                    np_ = self.travel.path_to(a.kind, a.r, a.c, tr, tc, b2) if A.get("reroute", True) else None
+                    # only keep the task if the detour is short; otherwise release the unit so the planner can re-task it
+                    if np_ is not None and len(np_) > A.get("reroute_max_ratio", 1.5) * len(a.path) + 2:
+                        np_ = None
+                    if np_ and act == "attack" and tuple(np_[-1]) == (tr, tc):
+                        np_ = np_[:-1]
+                    if np_ is None or (np_ and blocked[np_[0]]):
+                        a.target, a.path, a.status = None, [], IDLE
+                        break
+                    a.path = np_; a.reroutes += 1
+                    if not a.path:
+                        break
+                    continue
                 d = self.grid.cell_m * np.hypot(nr - a.r, nc - a.c)
                 if a.kind == "helicopter":
                     sp = A["helicopter"]["speed_kmh"] / 3.6

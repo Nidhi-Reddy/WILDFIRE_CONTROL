@@ -51,6 +51,8 @@ fuels:
   100: {name: "Moss and lichen",               burnable: true,  r0_m_min: 0.2, load_kg_m2: 0.2, mx: 0.20, residence_min: 10}
 
 agents:
+  route_safety_min: 30           # routes avoid cells the fire is predicted to reach within 30 min (no-suppression forecast)
+  hazard_penalty: 4.0            # ... by making them 4x slower to cross (soft avoidance; the final approach is allowed)
   dispatch_delay_min: 60         # ESTIMATED: detection + dispatch time before any unit can act
   # Capability limits follow the widely used fire-suppression interpretation of fireline intensity
   # (hand tools < ~350 kW/m, engines < ~1700 kW/m, aircraft above). Values are ESTIMATED inputs, not validated.
@@ -91,5 +93,5 @@ scenario:
   wind_shift_prob: 0.5
 
 experiments:
-  tuning_seeds: [0, 10]          # seeds 0-9 only for tuning weights
+  tuning_seeds: [0, 20]          # seeds 0-19 only for tuning weights (20 seeds: 10 proved too noisy)
   eval_seeds: [100, 130]         # seeds 100-129 for final paired evaluation

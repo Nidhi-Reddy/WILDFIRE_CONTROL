@@ -37,5 +37,9 @@ Test names refer to `tests/test_core.py` (core), `tests/test_final.py` (final) a
 | DL-1..5 | Working platform, reproducible pipeline, interface, quantitative comparison, code + docs (2) | repo, README (Windows + Linux), scripts, docs | this folder | full suite | Done |
 | EO-1 | Measurable reduction in damage with efficient resource use (2) | L2/L3 reduce affected area vs baseline; L4 keeps most of it with fewer units | RESULTS.md | experiments | Done (simulated outcome, not field-validated) |
 
+| ORG-1 | Organiser announcement (not in the PDF): meaningful use of Adaption AI | `fireline/adaption_ai.py`, `fireline/briefing.py`, `scripts/build_briefing_dataset.py`, `scripts/adaption_pipeline.py`, Adaption AI tab, AI briefing panel | reports/adaption/*.json (after running with a key) | tests/test_extensions.py (grounding, fallback, split separation) | Done offline; live runs need ADAPTION_API_KEY |
+| TR-5+ | Route planning avoiding predicted fire (teammate item) | `agents.py` hazard mask + re-routing | RESULTS ablation | test_routes_avoid_predicted_fire_zone | Done |
+| TR-2+ | Explanations and confidence (teammate item) | `scripts/explain_models.py`, Explainable AI tab | reports/explain_*.json | test_explanations_present_and_consistent | Done |
+
 Not in the PDF and labelled as team additions: the Hour-12 surprise-dataset workflow, evacuation alerts (simulated),
 the FIRMS region beyond the AOI, unit cost weights.

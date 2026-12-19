@@ -24,7 +24,8 @@ by-condition table · demo-incident report.
 See README.md "Quick start on Windows" and "Reproduce everything".
 
 ## 4. Environment variables
-`FIRMS_MAP_KEY` only, and only for re-downloading FIRMS. Nothing else.
+`FIRMS_MAP_KEY` (only for re-downloading FIRMS), `ADAPTION_API_KEY` (optional, enables the Adaption AI language layer;
+without it the app uses the offline template), `ADAPTION_MODEL` (optional, default gemma-4-26b-a4b-it).
 
 ## 5. Datasets, licences, attribution
 See DATASETS.md (Copernicus DEM, ESA WorldCover CC BY 4.0, NDWS CC BY 4.0, NASA FIRMS open data with
@@ -40,3 +41,14 @@ See LIMITATIONS.md. Main ones: fuels estimated from land cover, simulator not ca
 fire-activity model is a hotspot proxy with modest skill over climatology, protected area is counted against a
 simulated counterfactual, alerts are never sent, organiser core datasets not yet received (switch
 `sources.core_source: organiser`, then rerun build_grid, tests, experiments, demo_incident, make_report).
+
+## 9. Addendum: Adaption AI and team suggestions (19 Dec 2026, afternoon)
+- Adaption AI (organiser-mandated) is used for the language layer only; the simulator, forecast and optimiser stay
+  offline. Grounded incident briefings (every number must come from the simulation, otherwise the offline template is
+  shown), alert translation (ta/kn/ml/hi), and Adaptive Data on a 240-row simulated briefing dataset. Results in
+  RESULTS.md §5 and METHODS §10.7.
+- Team suggestions adopted: SHAP explanations + reliability + thresholds (Explainable AI tab), fire-avoiding routes
+  (forecast hazard slows routing, re-route or release), weather change with before/after forecast, settlement
+  vulnerability table, map-first command-centre tabs, route-safety ablation. Not adopted: re-tuning models on test
+  data (leakage), fuel-load constraints (no data), pre-rendered animation (the live map already animates).
+- Tests: 44 pass (reports/test_results.txt).

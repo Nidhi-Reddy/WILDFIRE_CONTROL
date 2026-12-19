@@ -53,6 +53,18 @@ if f.exists():
         for m in keep:
             r = v[m]
             L.append(f"| {k} | {m} | {r['mean_diff']:.1f} [{r['ci95_mean_diff'][0]:.1f}, {r['ci95_mean_diff'][1]:.1f}] | {r['better']} | {r['worse']} | {r['ties']} | {r['wilcoxon_p']:.3g} |")
+    if "ablation_route_safety" in S:
+        A = S["ablation_route_safety"]
+        L.append("\n### Ablation: hazard-aware routing (units avoid cells predicted to burn within 30 min)\n")
+        L.append("| Strategy | Affected ha with / without | Travel km with / without | Paired diff affected (with − without) [95% CI], p |\n|---|---|---|---|")
+        for st in ("baseline", "dynamic"):
+            a = A[st]; r = a["paired_on_minus_off"]["affected_ha"]
+            L.append(f"| {st} | {a['with_safety_mean']['affected_ha']:.1f} / {a['without_safety_mean']['affected_ha']:.1f} | "
+                     f"{a['with_safety_mean']['travel_km']:.1f} / {a['without_safety_mean']['travel_km']:.1f} | "
+                     f"{r['mean_diff']:.1f} [{r['ci95_mean_diff'][0]:.1f}, {r['ci95_mean_diff'][1]:.1f}], p = {r['wilcoxon_p']:.3g} |")
+        r = A["dynamic_vs_baseline_without_safety"]["affected_ha"]
+        L.append(f"\nWithout the routing safety rule, dynamic vs baseline affected area: {r['mean_diff']:.1f} ha "
+                 f"(better {r['better']}, worse {r['worse']}, p = {r['wilcoxon_p']:.3g}).\n")
     L.append("\n### By condition (mean ha)\n")
     rows = S["by_condition"]
     hdr = list(rows[0].keys())
@@ -66,11 +78,30 @@ if f.exists():
     L.append("| Strategy | Affected ha | Protected ha | Units deployed | Cost | Water L | Contained |\n|---|---|---|---|---|---|---|")
     for s, m in D["metrics"].items():
         L.append(f"| {s} | {m['affected_ha']:.0f} | {m['protected_ha']:.0f} | {m['units_deployed']} | {m['resource_cost']:.0f} | {m['water_l']:.0f} | {m['contained']} |")
+f = path("reports/adaption/briefing_eval.json")
+if f.exists():
+    B = json.load(open(f))
+    L.append("\n## 5. Adaption AI (language layer)\n")
+    L.append(f"Grounded briefings on {B['n_holdout']} hold-out incidents with `{B['model']}`: accepted {B['accepted_adaption_outputs']}, "
+             f"number-check pass rate {B['grounding_pass_rate']:.0%}, key-fact coverage {B['mean_key_fact_coverage']:.0%}, "
+             f"mean latency {B['mean_latency_s']:.1f} s, mean {B['mean_words']:.0f} words.")
+    fa = path("reports/adaption/adapt.json")
+    if fa.exists():
+        A = json.load(open(fa))
+        L.append(f"Adaptive Data run: dataset {A.get('dataset_id')}, rows ingested {A.get('rows_ingested')}, "
+                 f"estimate {A.get('estimate', {}).get('estimated_credits_consumed')} credits, adapted rows downloaded {A.get('adapted_rows')}; "
+                 f"Adaption evaluation (LLM-judged text quality): "
+                 f"{json.dumps((A.get('evaluation') or {}).get('quality'))}")
+    ft = path("reports/adaption/translation_samples.json")
+    if ft.exists():
+        T = json.load(open(ft))
+        L.append(f"Alert translations: {len(T['samples'])} samples ({', '.join(sorted(set(x['lang'] for x in T['samples'])))}), "
+                 f"accepted {sum(x['source'].startswith('adaption') for x in T['samples'])}; {T['note']}.")
 f = path("reports/data_quality.json")
 if f.exists():
-    L.append("\n## 5. Grid summary\n\n```json\n" + json.dumps(json.load(open(f))["summary"], indent=1) + "\n```")
+    L.append("\n## 6. Grid summary\n\n```json\n" + json.dumps(json.load(open(f))["summary"], indent=1) + "\n```")
 f = path("reports/test_results.txt")
 if f.exists():
-    L.append("\n## 6. Test suite\n\n```\n" + f.read_text().strip()[-2500:] + "\n```")
+    L.append("\n## 7. Test suite\n\n```\n" + f.read_text().strip()[-2500:] + "\n```")
 path("docs/RESULTS.md").write_text("\n".join(L) + "\n")
 print("\n".join(L))

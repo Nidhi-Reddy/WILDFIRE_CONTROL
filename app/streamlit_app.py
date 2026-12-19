@@ -21,6 +21,9 @@ from fireline.vulnerability import burn_probability
 from fireline.live import IncidentSession
 from fireline import recommend, alerts as alerts_mod
 from fireline.models.ignition import load_ignition_map
+from fireline import adaption_ai
+from fireline.briefing import incident_facts
+from fireline.accounting import protected_mask
 
 st.set_page_config(page_title="Fireline command centre", layout="wide", page_icon=None)
 LABEL = {"no_suppression": "No suppression (reference)", "baseline": "L1 Baseline (nearest feasible)",
@@ -115,15 +118,16 @@ def add_agents(fig, snaps, history=None):
                 fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color=KIND_COLOR[kind], width=1, dash="dot"),
                                          showlegend=False, hoverinfo="skip"))
             if s["target"]:
-                fig.add_trace(go.Scatter(x=[s["c"], s["target"][1]], y=[s["r"], s["target"][0]], mode="lines",
-                                         line=dict(color=KIND_COLOR[kind], width=2), showlegend=False, hoverinfo="skip"))
+                pts = [(s["c"], s["r"])] + [(p[1], p[0]) for p in s.get("path", [])] + [(s["target"][1], s["target"][0])]
+                fig.add_trace(go.Scatter(x=[p[0] for p in pts], y=[p[1] for p in pts], mode="lines",
+                                         line=dict(color=KIND_COLOR[kind], width=2.5), showlegend=False, hoverinfo="skip"))
         fig.add_trace(go.Scatter(x=[s["c"] for s in a], y=[s["r"] for s in a], mode="markers+text", name=kind,
                                  text=[s["id"] for s in a], textposition="top center", textfont=dict(size=10, color="white"),
                                  marker=dict(symbol=KIND_SYMBOL[kind], size=13, color=KIND_COLOR[kind], line=dict(color="black", width=1)),
                                  hovertext=[f"{s['id']} {s['status']} cap {s['capacity']} target {s['target']}" for s in a], hoverinfo="text"))
 
 
-def fire_map(state, intensity, snaps=None, history=None, title="", height=560, prob=None, protected=None, alert_list=None):
+def fire_map(state, intensity, snaps=None, history=None, title="", height=640, prob=None, protected=None, alert_list=None):
     fig = go.Figure(go.Image(z=rgb(state, intensity, protected), hoverinfo="skip"))
     if prob is not None and (prob > 0).any():
         for lev, dash, col in ((0.5, "solid", "#ff6b00"), (0.1, "dot", "#ffb347")):
@@ -196,13 +200,13 @@ def new_session():
 if "live" not in st.session_state or submitted:
     new_session()
 
-tabs = st.tabs(["Command centre (live)", "Risk & ignition", "Strategy comparison", "Experiments", "Predictive models",
-                "Data & provenance", "Alerts & methods", "About"])
+TAB_NAMES = ['Command centre (live)', 'Fire prediction', 'Weather intelligence', 'Vulnerability & routes', 'Risk & ignition', 'Explainable AI', 'Strategy comparison', 'Performance analytics', 'Predictive models', 'Adaption AI', 'Alerts & methods', 'Data & provenance', 'About']
+TABS = dict(zip(TAB_NAMES, st.tabs(TAB_NAMES)))
 
 # =====================================================================================================
 # TAB 1: live command centre
 # =====================================================================================================
-with tabs[0]:
+with TABS['Command centre (live)']:
     S: IncidentSession = st.session_state.live
     c = st.columns([1, 1, 1, 1, 1, 3])
     if c[0].button("▶ Run"):
@@ -219,13 +223,15 @@ with tabs[0]:
                                  format_func=lambda h: f"{h} min")
     with st.expander("Change the weather NOW (applies to this incident and its no-suppression counterfactual)"):
         w_now = S.current_weather()
-        cc = st.columns(4)
+        cc = st.columns(5)
         nw = cc[0].slider("Wind speed (m/s)", 0.0, 15.0, float(round(w_now.wind_ms * 2) / 2), 0.5, key="nw")
         nd = cc[1].slider("Wind FROM (°)", 0, 359, int(w_now.wind_from_deg) % 360, key="nd")
         nr = cc[2].slider("RH (%)", 5.0, 90.0, float(round(w_now.rh_pct)), 1.0, key="nr")
-        if cc[3].button("Apply weather change"):
-            S.set_weather(wind_ms=nw, wind_from_deg=nd, rh_pct=nr)
+        nt = cc[3].slider("Temperature (°C)", 10.0, 40.0, float(round(w_now.temp_c)), 0.5, key="nt")
+        if cc[4].button("Apply weather change"):
+            S.set_weather(wind_ms=nw, wind_from_deg=nd, rh_pct=nr, temp_c=nt)
             st.session_state.sweep = None
+            st.info("Weather changed: see the Weather intelligence tab for the before/after forecast.")
 
     @st.fragment(run_every=1.2 if st.session_state.get("playing") else None)
     def live():
@@ -308,6 +314,39 @@ with tabs[0]:
     live()
 
     st.markdown("---")
+    st.markdown("### AI incident briefing and multilingual alerts (Adaption AI)")
+    _c, _why = adaption_ai.get_client()
+    st.caption(("Adaption AI connected." if _c else f"Adaption AI not available ({_why}): the offline template is used and labelled.")
+               + " Numbers always come from the simulation; generated text with any number not in the simulation facts is rejected.")
+    b1, b2 = st.columns([1, 1])
+    if b1.button("Generate incident briefing"):
+        S = st.session_state.live
+        fc_ = S.forecast()
+        al_ = alerts_mod.evaluate_alerts(grid, L, fc_, S.sim.state.t_min, S.sim.state.state)
+        facts = incident_facts(S, fc_, recommend.build(S, fc_, st.session_state.get("sweep")), al_)
+        st.session_state.briefing = adaption_ai.generate_briefing(facts, client=_c)
+        st.session_state.briefing_facts = facts
+        st.session_state.briefing_alerts = al_
+    br = st.session_state.get("briefing")
+    if br:
+        st.markdown(f"**Source:** `{br['source']}` · grounding check: "
+                    f"{'passed' if br['grounding']['ok'] else 'FAILED'} ({br['grounding']['numbers_checked']} numbers checked)")
+        st.info(br["text"])
+        if br.get("rejected_text"):
+            with st.expander("Rejected model output (unsupported numbers)"):
+                st.write(br["rejected_text"])
+        al_ = st.session_state.get("briefing_alerts") or []
+        if al_:
+            lang = b2.selectbox("Alert language", list(adaption_ai.LANGS), format_func=lambda k: adaption_ai.LANGS[k])
+            for a in al_[:4]:
+                ck = f"tr|{a['zone_id']}|{a['level']}|{a['eta_min']}|{lang}"
+                if ck not in st.session_state:
+                    st.session_state[ck] = adaption_ai.translate_alert(a, st.session_state.briefing_facts, lang, client=_c)
+                tr = st.session_state[ck]
+                st.markdown(f"<div class='alert' style='background:{LEVEL_COLOR[a['level']]}'>{tr['text']}</div>", unsafe_allow_html=True)
+                st.caption(f"source: {tr['source']}")
+
+    st.markdown("---")
     st.markdown("### Resource optimisation: can we protect as much with fewer units?")
     st.caption("Exhaustive look-ahead over every subset of the available fleet (plus one extra unit of each type as a what-if), "
                f"{cfg['optimiser']['l4_lookahead_steps']*10} min ahead, weather held at the current value. Costs are relative planning "
@@ -339,7 +378,7 @@ with tabs[0]:
 # =====================================================================================================
 # TAB 2: risk and ignition
 # =====================================================================================================
-with tabs[1]:
+with TABS['Risk & ignition']:
     st.markdown("**Simulated fire risk**: share of Monte Carlo fires (current sidebar weather, no suppression, 4 h) that reach each cell. "
                 "Ignition points are drawn from the FIRMS-trained fire-activity model when available (choose the month), otherwise uniformly.")
     c0, c1_, c2_ = st.columns(3)
@@ -367,7 +406,7 @@ with tabs[1]:
 # =====================================================================================================
 # TAB 3: strategy comparison on the same incident
 # =====================================================================================================
-with tabs[2]:
+with TABS['Strategy comparison']:
     st.markdown("All five strategies run on **exactly the same** ignition, weather timeline (incl. the scripted wind shift), terrain, fuel and "
                 "available fleet. Protected area is measured against the matched no-suppression run.")
     if st.button("Run comparison for the sidebar incident") or st.session_state.get("cmp_params") == params:
@@ -397,7 +436,7 @@ with tabs[2]:
 # =====================================================================================================
 # TAB 4: experiments
 # =====================================================================================================
-with tabs[3]:
+with TABS['Performance analytics']:
     f = path("results/experiments_summary.json")
     if not f.exists():
         st.warning("Run `python scripts/run_experiments.py` first.")
@@ -426,7 +465,7 @@ with tabs[3]:
 # =====================================================================================================
 # TAB 5: models
 # =====================================================================================================
-with tabs[4]:
+with TABS['Predictive models']:
     st.markdown("Three different predictive components, kept separate: **(1)** the 100 m / 10-min physics simulator + ensemble forecast "
                 "(Command centre), **(2)** the next-day spread model learned from observed fires (1 km, daily), **(3)** the fire-activity "
                 "(ignition proxy) model learned from FIRMS VIIRS detections (≈1 km, monthly).")
@@ -459,7 +498,7 @@ with tabs[4]:
 # =====================================================================================================
 # TAB 6-8
 # =====================================================================================================
-with tabs[5]:
+with TABS['Data & provenance']:
     st.markdown("Every layer carries its source, native resolution and type (observed / derived / estimated / synthetic / simulated). "
                 f"Core data source in use: **{cfg['sources']['core_source']}** (set `sources.core_source: organiser` once organiser data arrives).")
     st.json(json.load(open(path("data/processed/provenance.json"))))
@@ -469,7 +508,7 @@ with tabs[5]:
     if fq.exists():
         st.markdown("**FIRMS data-quality report**"); st.json(json.load(open(fq)))
 
-with tabs[6]:
+with TABS['Alerts & methods']:
     st.markdown("""
 **What the dashboard does:** for every settlement cluster (WorldCover built-up cells) it computes, from the live ensemble forecast,
 the probability that fire reaches the cluster or its 100 m buffer by each horizon and the earliest median arrival time.
@@ -486,5 +525,157 @@ or an installed app. A platform like Fireline would hand a CAP message to the au
     st.markdown("**Current simulated CAP payloads**")
     st.json([a["cap"] for a in al] if al else {"alerts": "none"})
 
-with tabs[7]:
+with TABS['About']:
     st.markdown((ROOT / "docs" / "EVALUATOR_GUIDE.md").read_text() if (ROOT / "docs" / "EVALUATOR_GUIDE.md").exists() else "See README.md")
+
+# =====================================================================================================
+# TAB 9: fire prediction (all horizons)
+# =====================================================================================================
+with TABS['Fire prediction']:
+    S = st.session_state.live
+    fc = S.forecast()
+    st.markdown(f"**Physics ensemble forecast** from the live state at t = {S.sim.state.t_min:.0f} min, no further suppression, "
+                f"{fc['members']} members (perturbed wind, humidity, fuel spread rate). Colour = probability that a cell is burning or burned.")
+    cols = st.columns(len(fc["horizons_min"]))
+    for col, h in zip(cols, fc["horizons_min"]):
+        a = fc["area"][h]
+        col.plotly_chart(heat(fc["prob"][h], f"+{h} min: {a['mean_ha']:.0f} ha ({a['p10_ha']:.0f}–{a['p90_ha']:.0f}) · {a['confidence']}",
+                              "YlOrRd", zmin=0, zmax=1, height=300), use_container_width=True)
+    st.markdown("**Confidence rule:** relative P10–P90 spread of the new area < 0.5 → high, < 1.0 → medium, otherwise low "
+                "(a stated team rule, not a calibrated probability).")
+    st.dataframe(pd.DataFrame([{"horizon (min)": h, **fc["area"][h]} for h in fc["horizons_min"]]).round(2), hide_index=True, use_container_width=True)
+
+# =====================================================================================================
+# TAB 10: weather intelligence (before / after)
+# =====================================================================================================
+with TABS['Weather intelligence']:
+    S = st.session_state.live
+    w = S.current_weather()
+    c = st.columns(4)
+    for col, (k, v) in zip(c, [("Wind", f"{w.wind_ms:.1f} m/s from {w.wind_from_deg:.0f}°"), ("Relative humidity", f"{w.rh_pct:.0f} %"),
+                               ("Temperature", f"{w.temp_c:.1f} °C"), ("Dead fuel moisture (simulated)", f"{S.sim.state.fmc*100:.1f} %")]):
+        col.markdown(f"<div class='kpi'><div class='kl'>{k}</div><div class='kv'>{v}</div></div>", unsafe_allow_html=True)
+    wc = S.weather_comparison
+    if not wc:
+        st.info("Change the weather in the Command centre (\"Change the weather NOW\") to see the forecast before and after the change, "
+                "computed from the same fire state.")
+    else:
+        st.markdown(f"**Weather change at t = {wc['t_min']:.0f} min**: wind {wc['old']['wind_ms']:.1f} → {wc['new']['wind_ms']:.1f} m/s, "
+                    f"from {wc['old']['wind_from_deg']:.0f}° → {wc['new']['wind_from_deg']:.0f}°, RH {wc['old']['rh_pct']:.0f} → {wc['new']['rh_pct']:.0f} %, "
+                    f"T {wc['old']['temp_c']:.1f} → {wc['new']['temp_c']:.1f} °C")
+        rows = [{"horizon (min)": h, "before: mean ha": round(wc["before"]["area"][h]["mean_ha"]), "after: mean ha": round(wc["after"]["area"][h]["mean_ha"]),
+                 "change ha": round(wc["after"]["area"][h]["mean_ha"] - wc["before"]["area"][h]["mean_ha"]),
+                 "before P10–P90": f"{wc['before']['area'][h]['p10_ha']:.0f}–{wc['before']['area'][h]['p90_ha']:.0f}",
+                 "after P10–P90": f"{wc['after']['area'][h]['p10_ha']:.0f}–{wc['after']['area'][h]['p90_ha']:.0f}"} for h in wc["after"]["horizons_min"]]
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        hsel = st.select_slider("Horizon", wc["after"]["horizons_min"], 120, key="wc_h")
+        c1, c2 = st.columns(2)
+        c1.plotly_chart(heat(wc["before"]["prob"][hsel], f"BEFORE change: probability at +{hsel} min", "YlOrRd", 0, 1), use_container_width=True)
+        c2.plotly_chart(heat(wc["after"]["prob"][hsel], f"AFTER change: probability at +{hsel} min", "YlOrRd", 0, 1), use_container_width=True)
+        st.markdown("**Revised deployment:** the L3 planner re-tasks units every step with the new weather; the L4 strategy re-runs its fleet "
+                    "sweep automatically when the wind changes ≥ 30° or ≥ 3 m/s. Press *Run fleet optimisation now* in the Command centre "
+                    "for the recommended fleet under the new weather.")
+
+# =====================================================================================================
+# TAB 11: vulnerability and routes
+# =====================================================================================================
+with TABS['Vulnerability & routes']:
+    S = st.session_state.live
+    fc = S.forecast()
+    al = alerts_mod.evaluate_alerts(grid, L, fc, S.sim.state.t_min, S.sim.state.state)
+    lab, n = alerts_mod.built_clusters(L)
+    rows = []
+    for k_ in range(1, n + 1):
+        m_ = lab == k_
+        zone = np.zeros_like(m_)
+        from scipy import ndimage as _nd
+        zone = _nd.binary_dilation(m_, np.ones((3, 3)))
+        rr, cc_ = np.nonzero(m_)
+        lon, lat = grid.lonlat_of_cell(int(rr.mean()), int(cc_.mean()))
+        arr = fc["median_arrival_min"][zone]
+        present = bool(np.isin(S.sim.state.state[zone], (2, 3)).any())
+        a = next((x for x in al if x["zone_id"] == f"Z{k_}"), None)
+        rows.append({"zone": f"Z{k_}", "built-up cells": int(m_.sum()), "lat": round(lat, 5), "lon": round(lon, 5),
+                     **{f"p(+{h} min)": round(float(fc["prob"][h][zone].max()), 2) for h in fc["horizons_min"]},
+                     "earliest median ETA (min)": None if not np.isfinite(arr).any() else round(float(np.nanmin(arr))),
+                     "alert level (simulated)": a["level"] if a else "none",
+                     "status": "FIRE PRESENT in simulation" if present else "risk estimate (forecast)"})
+    st.markdown("**Settlements and infrastructure** (WorldCover built-up clusters + 100 m buffer). *Risk estimate* = forecast probability; "
+                "*fire present* = the simulated fire is already in the zone. Neither is a confirmed real emergency.")
+    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    c1, c2 = st.columns(2)
+    hz = S.mgr.hazard(S.sim).astype(float)
+    fig = fire_map(S.sim.state.state, S.sim.state.intensity, S.mgr.snapshot(), None,
+                   title="Response routes (solid) · orange = cells the fire may reach within 30 min (avoided)", height=520, alert_list=al)
+    fig.add_trace(go.Contour(z=hz, x=np.arange(W), y=np.arange(H), showscale=False, hoverinfo="skip",
+                             contours=dict(start=0.5, end=0.5, size=1, coloring="none"), line=dict(color="#ff9500", width=2), name="30-min hazard"))
+    c1.plotly_chart(fig, use_container_width=True)
+    units = []
+    for a_ in S.mgr.agents:
+        if a_.target is not None:
+            eta = len(a_.path)
+            units.append({"unit": a_.id, "task": a_.target[2], "target": f"row {a_.target[0]}, col {a_.target[1]}",
+                          "route cells left": eta, "route length (m)": round(eta * grid.cell_m), "reroutes so far": a_.reroutes})
+    with c2:
+        st.markdown("**Active routes** (Dijkstra on terrain-dependent speed; burning cells impassable; cells predicted to burn within "
+                    f"{cfg['agents']['route_safety_min']} min cost {cfg['agents']['hazard_penalty']:.0f}× more time; routes are recomputed "
+                    "when fire reaches a planned cell)")
+        st.dataframe(pd.DataFrame(units) if units else pd.DataFrame({"info": ["no unit currently en route"]}), hide_index=True, use_container_width=True)
+
+# =====================================================================================================
+# TAB 12: explainable AI
+# =====================================================================================================
+with TABS['Explainable AI']:
+    st.markdown("**Why the models predict what they predict** (TreeSHAP values from LightGBM, on held-out test data) and **why units were sent** "
+                "(the optimiser's own logged scores and reasons).")
+    for name, f_ in (("Fire-activity (ignition proxy) model", "reports/explain_ignition.json"), ("Next-day spread model (NDWS)", "reports/explain_spread.json")):
+        fp = path(f_)
+        if not fp.exists():
+            st.warning(f"{name}: run `python scripts/explain_models.py` first."); continue
+        E = json.load(open(fp))
+        st.subheader(name)
+        c1, c2, c3 = st.columns(3)
+        imp = pd.Series(E["shap"]["mean_abs_shap"]).sort_values()
+        c1.plotly_chart(px.bar(imp, orientation="h", title="Mean |SHAP| (log-odds), test data", height=380), use_container_width=True)
+        rel = pd.DataFrame(E["reliability"])
+        fig = go.Figure([go.Scatter(x=rel.mean_predicted, y=rel.observed_rate, mode="lines+markers", name="model"),
+                         go.Scatter(x=[0, rel.mean_predicted.max()], y=[0, rel.mean_predicted.max()], mode="lines", name="perfect", line=dict(dash="dot"))])
+        fig.update_layout(title=f"Reliability (confidence) · ECE {E['expected_calibration_error']:.4f}", height=380,
+                          xaxis_title="predicted probability", yaxis_title="observed frequency")
+        c2.plotly_chart(fig, use_container_width=True)
+        sw = pd.DataFrame(E["threshold"]["curve"])
+        fig = px.line(sw, x="threshold", y=["precision", "recall", "f1"], title="Threshold trade-off (test)", height=380)
+        if E["threshold"]["chosen_on_validation"]:
+            fig.add_vline(x=E["threshold"]["chosen_on_validation"], line_dash="dot", annotation_text="chosen on validation")
+        c3.plotly_chart(fig, use_container_width=True)
+        if "aoi_march" in E:
+            tc = E["aoi_march"]["top_cell"]
+            st.markdown(f"Highest March likelihood in the AOI: row {tc['row']}, col {tc['col']}, p = {tc['probability']:.3f}. Feature contributions:")
+            st.plotly_chart(px.bar(pd.Series(tc["shap"]).sort_values(), orientation="h", height=360), use_container_width=True)
+    st.subheader("Why each unit was sent (live incident)")
+    S = st.session_state.live
+    dec = pd.DataFrame([d for d in S.mgr.log if "reason" in d])
+    if len(dec):
+        st.dataframe(dec[::-1], hide_index=True, use_container_width=True, height=300)
+    st.caption("Score = protected value (ha-equivalent) per hour of travel + work. 'reassigned' = the dynamic planner switched target because the new one "
+               "scored ≥ 20% better. FLEET rows = Level 4 fleet decisions with the look-ahead protected area that justified them.")
+
+# =====================================================================================================
+# TAB 13: Adaption AI
+# =====================================================================================================
+with TABS['Adaption AI']:
+    c_, why_ = adaption_ai.get_client()
+    st.markdown(f"**Status:** {'connected' if c_ else 'offline fallback (' + why_ + ')'}. Adaption AI is used for the language layer only: "
+                "dataset adaptation/evaluation of the incident-briefing dataset, grounded briefings and alert translation. "
+                "Fire physics, forecasts, optimisation and every metric are computed by Fireline and never depend on it.")
+    for f_, title in (("reports/adaption/check.json", "Connection check"), ("reports/adaption/adapt.json", "Adaptive Data run (train split only)"),
+                      ("reports/adaption/adapt_estimate.json", "Credit estimate"), ("reports/adaption/translate.json", "Translation run"),
+                      ("reports/adaption/briefing_eval.json", "Briefing evaluation on held-out incidents")):
+        fp = path(f_)
+        if fp.exists():
+            st.markdown(f"**{title}**"); st.json(json.load(open(fp)), expanded=False)
+    tp = path("data/processed/adaption/briefing_train.csv")
+    if tp.exists():
+        d = pd.read_csv(tp)
+        st.markdown(f"**Briefing dataset** (SIMULATED incidents; {len(d)} train rows uploaded to Adaption; hold-out rows are never uploaded)")
+        st.dataframe(d[["id", "split", "data_type", "completion"]].head(20), hide_index=True, use_container_width=True)
