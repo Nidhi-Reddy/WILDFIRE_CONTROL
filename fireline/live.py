@@ -14,6 +14,8 @@ from fireline.optimiser import make_strategy, fleet_sweep, choose_min_fleet, par
 from fireline.runner import advance
 from fireline.accounting import area_breakdown, treated_mask, resource_cost
 from fireline.forecast import ensemble_forecast
+from fireline.disruption import Disruption, apply_disruption, run_disruption
+from fireline import alerts as alerts_mod
 
 
 class IncidentSession:
@@ -33,6 +35,11 @@ class IncidentSession:
         self.frames, self.cf_frames, self.agent_frames, self.kpi_log = [], [], [], []
         self.events = []
         self.weather_comparison = None
+        self.disruption_report = None
+        self.burning_counts = []
+        self.autonomous = True             # detect changes and re-plan every unit at once
+        self._seen = None
+        self.replan_log = []
         self._fc_cache = {}
         self._record()
 
@@ -66,11 +73,107 @@ class IncidentSession:
             if self.done:
                 break
             w = Weather(**self.weather[self.t])
+            trig = self._detect_change(w)
+            if trig and self.autonomous:
+                self._replan_now(w, trig)
             advance(self.sim, self.mgr, self.strat, self.ctx, w, self.cfg)
+            self.burning_counts.append(int((self.sim.state.state == BURNING).sum()))
             self.cf.step(w)
             self.treated = treated_mask(self.sim.state.state, self.treated)
             self._record()
         self._fc_cache.clear()
+
+    # ------------------------------------------------------------------ 12th hour: disruptions + autonomy
+    def _signature(self, w):
+        from fireline.optimiser import fire_fronts
+        _, nf, _ = fire_fronts(self.sim)
+        return {"wind_from": w.wind_from_deg, "wind_ms": w.wind_ms, "fronts": nf,
+                "failed": tuple(a.id for a in self.mgr.agents if a.failed)}
+
+    def _detect_change(self, w):
+        """Autonomous monitor: returns the reasons to re-plan everything now (wind turned >= 30 deg or changed by
+        >= 3 m/s, a new fire front appeared, a unit failed), or [] if nothing changed."""
+        sig = self._signature(w)
+        prev, self._seen = self._seen, sig
+        if prev is None:
+            return []
+        why = []
+        if abs((sig["wind_from"] - prev["wind_from"] + 180) % 360 - 180) >= self.cfg["optimiser"]["l4_rewind_deg"]:
+            why.append("wind direction changed")
+        if abs(sig["wind_ms"] - prev["wind_ms"]) >= self.cfg["optimiser"]["l4_rewind_ms"]:
+            why.append("wind speed changed")
+        if sig["fronts"] > prev["fronts"]:
+            why.append("new fire front")
+        if len(sig["failed"]) > len(prev["failed"]):
+            why.append("unit failure")
+        return why
+
+    def _replan_now(self, w, why):
+        import time as _t
+        if not self.mgr.agents or self.sim.state.t_min < self.cfg["agents"]["dispatch_delay_min"]:
+            return None
+        before = {a.id: (list(a.target) if a.target else None) for a in self.mgr.agents}
+        t0 = _t.perf_counter()
+        self.sim.state.weather = w
+        rp = getattr(self.strat, "replan_all", None)
+        if rp is not None:
+            self.strat.replan_all = True
+        self.strat.plan(self.sim, self.mgr, self.ctx)
+        if rp is not None:
+            self.strat.replan_all = rp
+        ms = (_t.perf_counter() - t0) * 1000
+        after = {a.id: (list(a.target) if a.target else None) for a in self.mgr.agents}
+        rec = {"t_min": float(self.sim.state.t_min), "reasons": why, "replan_ms": round(ms, 1),
+               "changes": [{"unit": k, "before": before[k], "after": after[k]} for k in after if before[k] != after[k]]}
+        self.replan_log.append(rec)
+        self.mgr.log.append({"t_min": self.sim.state.t_min, "agent": "AUTONOMY", "target": None, "action": "replan",
+                             "reassigned": bool(rec["changes"]), "reason": f"autonomous re-plan ({', '.join(why)}): "
+                             f"{len(rec['changes'])} unit task(s) changed in {ms:.0f} ms"})
+        return rec
+
+    def disrupt(self, d: Disruption | None = None, compare: bool = True):
+        """Apply the 12th-hour disruption NOW without restarting. Before applying it to the live incident, the
+        original (stale plan) and adapted continuations are both run from this identical state to the end, under
+        the identical disruption, for the performance comparison. Then the live incident gets the disruption,
+        is reassessed (forecast, burn probability, settlements at risk) and re-planned autonomously."""
+        import time as _t, copy as _c
+        d = d or Disruption()
+        d.at_step = self.t
+        fc_before = self.forecast(members=12, seed=1)
+        al_before = alerts_mod.evaluate_alerts(self.grid, self.L, fc_before, self.sim.state.t_min, self.sim.state.state)
+        comp = None
+        if compare and not self.done:
+            pre = (self.sim, self.cf, self.mgr, self.strat, self.ctx, self.weather, self.burning_counts)
+            sc = _c.copy(self.scenario); sc.duration_steps = len(self.weather)
+            if d.secondary_ignition == "auto":
+                from fireline.disruption import pick_secondary_ignition
+                d.secondary_ignition = pick_secondary_ignition([self.sim, self.cf], self.L, d.min_separation_cells, d.seed)
+            if d.fail_unit == "auto":
+                from fireline.disruption import pick_failed_unit
+                d.fail_unit = pick_failed_unit(self.mgr)
+            comp = {}
+            for mode in ("original", "adapted"):
+                m = run_disruption(self.grid, self.L, self.cfg, sc, self.strategy_name, d, mode, pre)["metrics"]
+                m.pop("event", None)
+                comp[mode] = m
+        t0 = _t.perf_counter()
+        ev = apply_disruption(self.sim, self.cf, self.mgr, self.weather, d, self.L)
+        self._fc_cache.clear()
+        fc_after = self.forecast(members=12, seed=1)
+        al_after = alerts_mod.evaluate_alerts(self.grid, self.L, fc_after, self.sim.state.t_min, self.sim.state.state)
+        reassess_ms = (_t.perf_counter() - t0) * 1000
+        w = self.current_weather()
+        rec = self._replan_now(w, ["12th-hour disruption"])
+        self._seen = self._signature(w)
+        self.events.append({"t_min": self.sim.state.t_min, "event": "12th-hour disruption",
+                            "wind_from_deg": w.wind_from_deg, "wind_ms": w.wind_ms,
+                            "failed_unit": ev.get("failed_unit", {}).get("id"), "secondary_ignition": ev.get("secondary_ignition")})
+        self.weather_comparison = {"t_min": self.sim.state.t_min, "old": ev["old_weather"], "new": ev["new_weather"],
+                                   "before": fc_before, "after": fc_after}
+        self.disruption_report = {"event": ev, "disruption": d.to_dict(), "reassess_ms": round(reassess_ms, 1),
+                                  "replan": rec, "alerts_before": al_before, "alerts_after": al_after,
+                                  "forecast_before": fc_before, "forecast_after": fc_after, "comparison": comp}
+        return self.disruption_report
 
     def _record(self):
         self.frames.append(self.sim.state.state.copy())

@@ -8,22 +8,22 @@
   "tuning": [
     {
       "asset_weight": 0.0,
-      "mean_affected_ha": 89.0,
-      "mean_exposed_built": 2.0
+      "mean_affected_ha": 90.15,
+      "mean_exposed_built": 2.05
     },
     {
       "asset_weight": 2.0,
-      "mean_affected_ha": 92.7,
-      "mean_exposed_built": 1.45
+      "mean_affected_ha": 94.2,
+      "mean_exposed_built": 1.65
     },
     {
       "asset_weight": 5.0,
-      "mean_affected_ha": 100.8,
-      "mean_exposed_built": 1.2
+      "mean_affected_ha": 102.05,
+      "mean_exposed_built": 1.25
     },
     {
       "asset_weight": 15.0,
-      "mean_affected_ha": 108.0,
+      "mean_affected_ha": 110.1,
       "mean_exposed_built": 1.65
     }
   ],
@@ -299,31 +299,31 @@
       "affected_ha": {
         "median": 5.5,
         "q25": 4.0,
-        "q75": 154.25,
-        "mean": 130.96666666666667,
+        "q75": 161.75,
+        "mean": 131.3,
         "ci95_mean": [
-          60.32833333333333,
+          60.72666666666667,
           213.28416666666658
         ]
       },
       "burned_ha": {
         "median": 5.5,
         "q25": 4.0,
-        "q75": 109.5,
-        "mean": 68.5,
+        "q75": 108.75,
+        "mean": 68.4,
         "ci95_mean": [
-          34.461666666666666,
-          108.20333333333332
+          34.36416666666667,
+          108.10333333333331
         ]
       },
       "protected_ha": {
         "median": 210.0,
         "q25": 117.5,
         "q75": 319.5,
-        "mean": 227.23333333333332,
+        "mean": 226.93333333333334,
         "ci95_mean": [
-          184.0625,
-          270.805
+          183.6575,
+          270.60083333333336
         ]
       },
       "containment_time_min_censored": {
@@ -350,10 +350,10 @@
         "median": 3750.0,
         "q25": 1500.0,
         "q75": 17875.0,
-        "mean": 8466.666666666666,
+        "mean": 8433.333333333334,
         "ci95_mean": [
           5616.25,
-          11517.08333333333
+          11500.416666666664
         ]
       },
       "fireline_m": {
@@ -379,11 +379,11 @@
       "travel_km": {
         "median": 21.474546230849008,
         "q25": 14.53080395638525,
-        "q75": 96.78162066701405,
-        "mean": 51.79398671915375,
+        "q75": 95.85875807375777,
+        "mean": 51.670938373386235,
         "ci95_mean": [
-          36.403467237487945,
-          69.2731037576062
+          36.280418891720444,
+          69.17138554168932
         ]
       },
       "units_deployed": {
@@ -410,20 +410,20 @@
         "median": 21.570707070707073,
         "q25": 13.13888888888889,
         "q75": 31.166666666666664,
-        "mean": 23.97758537758538,
+        "mean": 23.95031265031265,
         "ci95_mean": [
           19.14613636363637,
-          28.98900312650313
+          28.934986772486774
         ]
       },
       "treated_ha": {
         "median": 11.5,
         "q25": 6.0,
         "q75": 52.25,
-        "mean": 25.366666666666667,
+        "mean": 25.266666666666666,
         "ci95_mean": [
           17.133333333333333,
-          34.9
+          34.7
         ]
       },
       "contained_fraction": 0.7333333333333333
@@ -432,31 +432,31 @@
       "affected_ha": {
         "median": 6.0,
         "q25": 4.0,
-        "q75": 201.75,
-        "mean": 135.33333333333334,
+        "q75": 204.75,
+        "mean": 135.1,
         "ci95_mean": [
-          62.38666666666666,
-          222.86833333333334
+          62.39333333333333,
+          221.18666666666655
         ]
       },
       "burned_ha": {
         "median": 6.0,
         "q25": 4.0,
-        "q75": 125.0,
-        "mean": 67.83333333333333,
+        "q75": 124.25,
+        "mean": 67.53333333333333,
         "ci95_mean": [
-          33.531666666666666,
-          107.37249999999996
+          33.36416666666667,
+          106.81249999999993
         ]
       },
       "protected_ha": {
         "median": 216.0,
         "q25": 118.5,
-        "q75": 304.5,
-        "mean": 223.63333333333333,
+        "q75": 306.25,
+        "mean": 223.66666666666666,
         "ci95_mean": [
-          181.96666666666667,
-          266.34333333333325
+          182.225,
+          266.60083333333336
         ]
       },
       "containment_time_min_censored": {
@@ -503,20 +503,20 @@
         "median": 1.6666666666666665,
         "q25": 1.0416666666666667,
         "q75": 11.291666666666666,
-        "mean": 6.583333333333333,
+        "mean": 6.5777777777777775,
         "ci95_mean": [
-          3.9772222222222218,
-          9.600416666666664
+          3.977083333333333,
+          9.594583333333333
         ]
       },
       "travel_km": {
         "median": 21.615967587086317,
         "q25": 15.017424546116759,
-        "q75": 97.81797153666014,
-        "mean": 52.850264553431,
+        "q75": 98.28661915902286,
+        "mean": 52.95090803592033,
         "ci95_mean": [
-          36.482529307994774,
-          71.27746136117163
+          36.59219119358226,
+          71.40537482814852
         ]
       },
       "units_deployed": {
@@ -542,21 +542,21 @@
       "protected_per_cost": {
         "median": 21.444444444444443,
         "q25": 13.25,
-        "q75": 29.3125,
-        "mean": 23.503763828763827,
+        "q75": 28.9375,
+        "mean": 23.5065416065416,
         "ci95_mean": [
-          19.01762205387205,
-          28.480980639730628
+          19.005342712842708,
+          28.509490740740734
         ]
       },
       "treated_ha": {
         "median": 11.5,
         "q25": 6.0,
-        "q75": 53.0,
-        "mean": 24.733333333333334,
+        "q75": 49.25,
+        "mean": 24.4,
         "ci95_mean": [
-          16.698333333333334,
-          33.83416666666666
+          16.498333333333335,
+          33.23499999999999
         ]
       },
       "contained_fraction": 0.7333333333333333
@@ -565,31 +565,31 @@
       "affected_ha": {
         "median": 6.5,
         "q25": 4.25,
-        "q75": 199.0,
-        "mean": 147.13333333333333,
+        "q75": 202.0,
+        "mean": 147.26666666666668,
         "ci95_mean": [
           68.3325,
-          236.91083333333327
+          237.01499999999993
         ]
       },
       "burned_ha": {
         "median": 6.5,
         "q25": 4.25,
-        "q75": 117.0,
-        "mean": 69.83333333333333,
+        "q75": 116.25,
+        "mean": 69.73333333333333,
         "ci95_mean": [
-          33.899166666666666,
-          112.17416666666664
+          33.865833333333335,
+          112.00916666666662
         ]
       },
       "protected_ha": {
         "median": 210.0,
         "q25": 112.0,
         "q75": 290.75,
-        "mean": 214.13333333333333,
+        "mean": 213.93333333333334,
         "ci95_mean": [
           173.9325,
-          254.0058333333333
+          253.8675
         ]
       },
       "containment_time_min_censored": {
@@ -636,20 +636,20 @@
         "median": 1.5,
         "q25": 0.375,
         "q75": 6.541666666666667,
-        "mean": 3.7333333333333334,
+        "mean": 3.7277777777777774,
         "ci95_mean": [
-          2.266666666666667,
-          5.4279166666666665
+          2.2665277777777777,
+          5.416944444444441
         ]
       },
       "travel_km": {
         "median": 16.654095005876123,
         "q25": 10.541557719054007,
         "q75": 74.07194682970216,
-        "mean": 43.206435433217635,
+        "mean": 43.29253258091546,
         "ci95_mean": [
-          28.44087227277707,
-          59.42190800525603
+          28.442561589347456,
+          59.551221813068445
         ]
       },
       "units_deployed": {
@@ -676,20 +676,20 @@
         "median": 27.15,
         "q25": 17.619047619047617,
         "q75": 42.92857142857143,
-        "mean": 34.78925565175565,
+        "mean": 34.77107383357383,
         "ci95_mean": [
-          27.331495941558437,
-          42.6828609006734
+          27.299938943001436,
+          42.64743831168831
         ]
       },
       "treated_ha": {
         "median": 10.5,
         "q25": 5.0,
         "q75": 46.75,
-        "mean": 21.966666666666665,
+        "mean": 21.8,
         "ci95_mean": [
-          14.431666666666667,
-          30.266666666666666
+          14.365,
+          30.001666666666658
         ]
       },
       "contained_fraction": 0.7333333333333333
@@ -717,44 +717,44 @@
       "contained_share": "0.73"
     },
     "risk_aware": {
-      "affected_ha": "131.0 [60.3, 213.3]",
-      "protected_ha": "227.2 [184.1, 270.8]",
+      "affected_ha": "131.3 [60.7, 213.3]",
+      "protected_ha": "226.9 [183.7, 270.6]",
       "units_deployed": "3.6 [3.2, 4.1]",
       "resource_cost": "9.5 [9.0, 10.0]",
-      "water_l": "8466.7 [5616.2, 11517.1]",
+      "water_l": "8433.3 [5616.2, 11500.4]",
       "agent_active_h": "6.3 [3.9, 9.0]",
-      "travel_km": "51.8 [36.4, 69.3]",
+      "travel_km": "51.7 [36.3, 69.2]",
       "contained_share": "0.73"
     },
     "dynamic": {
-      "affected_ha": "135.3 [62.4, 222.9]",
-      "protected_ha": "223.6 [182.0, 266.3]",
+      "affected_ha": "135.1 [62.4, 221.2]",
+      "protected_ha": "223.7 [182.2, 266.6]",
       "units_deployed": "3.7 [3.2, 4.2]",
       "resource_cost": "9.6 [9.1, 10.1]",
       "water_l": "8216.7 [5432.5, 11267.5]",
       "agent_active_h": "6.6 [4.0, 9.6]",
-      "travel_km": "52.9 [36.5, 71.3]",
+      "travel_km": "53.0 [36.6, 71.4]",
       "contained_share": "0.73"
     },
     "resource_optimised": {
-      "affected_ha": "147.1 [68.3, 236.9]",
-      "protected_ha": "214.1 [173.9, 254.0]",
+      "affected_ha": "147.3 [68.3, 237.0]",
+      "protected_ha": "213.9 [173.9, 253.9]",
       "units_deployed": "2.1 [1.7, 2.5]",
       "resource_cost": "6.7 [6.0, 7.4]",
       "water_l": "7433.3 [4932.9, 10166.7]",
       "agent_active_h": "3.7 [2.3, 5.4]",
-      "travel_km": "43.2 [28.4, 59.4]",
+      "travel_km": "43.3 [28.4, 59.6]",
       "contained_share": "0.73"
     }
   },
   "paired_tests": {
     "risk_aware_vs_baseline": {
       "affected_ha": {
-        "mean_diff": -30.9,
+        "mean_diff": -30.566666666666666,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -66.91083333333334,
-          5.200833333333329
+          -66.33916666666666,
+          5.23583333333332
         ],
         "better": 11,
         "worse": 4,
@@ -763,10 +763,10 @@
         "direction": "lower is better"
       },
       "burned_ha": {
-        "mean_diff": -15.533333333333333,
+        "mean_diff": -15.633333333333333,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -28.53666666666667,
+          -28.666666666666668,
           -3.765833333333338
         ],
         "better": 12,
@@ -776,11 +776,11 @@
         "direction": "lower is better"
       },
       "protected_ha": {
-        "mean_diff": 26.666666666666668,
+        "mean_diff": 26.366666666666667,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -8.145,
-          62.035833333333315
+          -8.444166666666666,
+          61.53333333333333
         ],
         "better": 11,
         "worse": 14,
@@ -815,16 +815,16 @@
         "direction": "lower is better"
       },
       "water_l": {
-        "mean_diff": 300.0,
+        "mean_diff": 266.6666666666667,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -866.6666666666666,
-          1300.4166666666645
+          -900.0,
+          1266.6666666666667
         ],
         "better": 5,
-        "worse": 14,
-        "ties": 11,
-        "wilcoxon_p": 0.1246393196452626,
+        "worse": 13,
+        "ties": 12,
+        "wilcoxon_p": 0.1615337884997181,
         "direction": "lower is better"
       },
       "fireline_m": {
@@ -854,16 +854,16 @@
         "direction": "lower is better"
       },
       "travel_km": {
-        "mean_diff": 2.0102413385357467,
+        "mean_diff": 1.8871929927682412,
         "median_diff": 0.6638573317495675,
         "ci95_mean_diff": [
-          -6.861097717033986,
-          8.889570995105899
+          -6.971559049265654,
+          8.76203692034154
         ],
         "better": 11,
         "worse": 17,
         "ties": 2,
-        "wilcoxon_p": 0.08145394921302795,
+        "wilcoxon_p": 0.08565542846918106,
         "direction": "lower is better"
       },
       "units_deployed": {
@@ -893,39 +893,39 @@
         "direction": "lower is better"
       },
       "protected_per_cost": {
-        "mean_diff": -0.3951779701779702,
+        "mean_diff": -0.42245069745069774,
         "median_diff": -0.16666666666666652,
         "ci95_mean_diff": [
-          -4.646621873496873,
-          3.6049895983645963
+          -4.670185004810006,
+          3.577643879268878
         ],
         "better": 10,
         "worse": 16,
         "ties": 4,
-        "wilcoxon_p": 0.5008832457328745,
+        "wilcoxon_p": 0.4848641211897319,
         "direction": "higher is better"
       },
       "treated_ha": {
-        "mean_diff": 13.3,
+        "mean_diff": 13.2,
         "median_diff": 3.0,
         "ci95_mean_diff": [
-          7.633333333333334,
-          20.067499999999995
+          7.630833333333334,
+          20.033333333333335
         ],
         "better": 1,
         "worse": 21,
         "ties": 8,
-        "wilcoxon_p": 0.00018696195111018332,
+        "wilcoxon_p": 0.00018677888922875356,
         "direction": "lower is better"
       }
     },
     "dynamic_vs_baseline": {
       "affected_ha": {
-        "mean_diff": -26.533333333333335,
+        "mean_diff": -26.766666666666666,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -60.0025,
-          2.0674999999999955
+          -60.505,
+          1.8683333333333243
         ],
         "better": 13,
         "worse": 2,
@@ -934,11 +934,11 @@
         "direction": "lower is better"
       },
       "burned_ha": {
-        "mean_diff": -16.2,
+        "mean_diff": -16.5,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -27.666666666666668,
-          -6.032500000000004
+          -27.9375,
+          -6.099166666666671
         ],
         "better": 13,
         "worse": 2,
@@ -947,11 +947,11 @@
         "direction": "lower is better"
       },
       "protected_ha": {
-        "mean_diff": 23.066666666666666,
+        "mean_diff": 23.1,
         "median_diff": -0.5,
         "ci95_mean_diff": [
-          -4.966666666666667,
-          55.56833333333333
+          -4.969166666666666,
+          55.63833333333331
         ],
         "better": 12,
         "worse": 15,
@@ -1012,24 +1012,24 @@
         "direction": "lower is better"
       },
       "agent_active_h": {
-        "mean_diff": 1.0555555555555558,
+        "mean_diff": 1.05,
         "median_diff": 0.5833333333333333,
         "ci95_mean_diff": [
-          0.177361111111111,
-          2.078055555555554
+          0.1663888888888889,
+          2.0726388888888865
         ],
         "better": 5,
         "worse": 16,
         "ties": 9,
-        "wilcoxon_p": 0.0217504343225104,
+        "wilcoxon_p": 0.022757216530140175,
         "direction": "lower is better"
       },
       "travel_km": {
-        "mean_diff": 3.0665191728130003,
+        "mean_diff": 3.1671626553023313,
         "median_diff": 3.51918534839435,
         "ci95_mean_diff": [
-          -5.352497625631137,
-          9.270919920148367
+          -5.204469653089893,
+          9.377117753869113
         ],
         "better": 7,
         "worse": 22,
@@ -1064,39 +1064,39 @@
         "direction": "lower is better"
       },
       "protected_per_cost": {
-        "mean_diff": -0.8689995189995194,
+        "mean_diff": -0.8662217412217418,
         "median_diff": -0.16666666666666607,
         "ci95_mean_diff": [
-          -4.556576899951901,
-          2.80334601972102
+          -4.552257635882637,
+          2.8051011303511295
         ],
         "better": 10,
         "worse": 17,
         "ties": 3,
-        "wilcoxon_p": 0.354898629263274,
+        "wilcoxon_p": 0.3425399129635682,
         "direction": "higher is better"
       },
       "treated_ha": {
-        "mean_diff": 12.666666666666666,
+        "mean_diff": 12.333333333333334,
         "median_diff": 3.0,
         "ci95_mean_diff": [
-          6.933333333333334,
-          19.166666666666668
+          6.864999999999999,
+          18.833333333333332
         ],
         "better": 1,
         "worse": 22,
         "ties": 7,
-        "wilcoxon_p": 0.0001321675122297858,
+        "wilcoxon_p": 0.00013228636948071646,
         "direction": "lower is better"
       }
     },
     "resource_optimised_vs_baseline": {
       "affected_ha": {
-        "mean_diff": -14.733333333333333,
+        "mean_diff": -14.6,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -41.638333333333335,
-          13.7058333333333
+          -41.56666666666667,
+          13.835833333333321
         ],
         "better": 11,
         "worse": 6,
@@ -1105,11 +1105,11 @@
         "direction": "lower is better"
       },
       "burned_ha": {
-        "mean_diff": -14.2,
+        "mean_diff": -14.3,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -25.967499999999998,
-          -3.433333333333333
+          -26.1675,
+          -3.533333333333333
         ],
         "better": 12,
         "worse": 5,
@@ -1118,11 +1118,11 @@
         "direction": "lower is better"
       },
       "protected_ha": {
-        "mean_diff": 13.566666666666666,
+        "mean_diff": 13.366666666666667,
         "median_diff": 0.0,
         "ci95_mean_diff": [
           -14.245,
-          40.93499999999999
+          40.57083333333331
         ],
         "better": 14,
         "worse": 13,
@@ -1183,24 +1183,24 @@
         "direction": "lower is better"
       },
       "agent_active_h": {
-        "mean_diff": -1.7944444444444443,
+        "mean_diff": -1.7999999999999998,
         "median_diff": -0.6666666666666667,
         "ci95_mean_diff": [
-          -3.2501388888888894,
-          -0.5550000000000032
+          -3.2555555555555555,
+          -0.560694444444447
         ],
         "better": 19,
         "worse": 8,
         "ties": 3,
-        "wilcoxon_p": 0.011606096656586512,
+        "wilcoxon_p": 0.010471337699179914,
         "direction": "lower is better"
       },
       "travel_km": {
-        "mean_diff": -6.577309947400366,
+        "mean_diff": -6.491212799702544,
         "median_diff": -1.0538626097182133,
         "ci95_mean_diff": [
-          -16.23201514316099,
-          0.8242117025141295
+          -16.18507327122169,
+          0.9510873728320467
         ],
         "better": 15,
         "worse": 15,
@@ -1235,11 +1235,11 @@
         "direction": "lower is better"
       },
       "protected_per_cost": {
-        "mean_diff": 10.416492303992307,
+        "mean_diff": 10.398310485810487,
         "median_diff": 5.569444444444445,
         "ci95_mean_diff": [
-          5.523921386483887,
-          15.895035473785473
+          5.501750962000962,
+          15.886683110870605
         ],
         "better": 22,
         "worse": 7,
@@ -1248,39 +1248,39 @@
         "direction": "higher is better"
       },
       "treated_ha": {
-        "mean_diff": 9.9,
+        "mean_diff": 9.733333333333333,
         "median_diff": 2.5,
         "ci95_mean_diff": [
-          4.899166666666667,
-          15.533333333333333
+          4.766666666666667,
+          15.367499999999996
         ],
         "better": 4,
         "worse": 18,
         "ties": 8,
-        "wilcoxon_p": 0.004479737766157122,
+        "wilcoxon_p": 0.0044771043182981985,
         "direction": "lower is better"
       }
     },
     "resource_optimised_vs_dynamic": {
       "affected_ha": {
-        "mean_diff": 11.8,
+        "mean_diff": 12.166666666666666,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          1.5325000000000002,
-          25.501666666666658
+          1.8325,
+          25.83499999999999
         ],
         "better": 2,
         "worse": 9,
         "ties": 19,
-        "wilcoxon_p": 0.0703125,
+        "wilcoxon_p": 0.0537109375,
         "direction": "lower is better"
       },
       "burned_ha": {
-        "mean_diff": 2.0,
+        "mean_diff": 2.2,
         "median_diff": 0.0,
         "ci95_mean_diff": [
           -1.3333333333333333,
-          5.866666666666666
+          6.434166666666663
         ],
         "better": 3,
         "worse": 8,
@@ -1289,11 +1289,11 @@
         "direction": "lower is better"
       },
       "protected_ha": {
-        "mean_diff": -9.5,
+        "mean_diff": -9.733333333333333,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -21.501666666666665,
-          -0.5325000000000045
+          -21.801666666666666,
+          -0.6333333333333333
         ],
         "better": 12,
         "worse": 9,
@@ -1357,8 +1357,8 @@
         "mean_diff": -2.85,
         "median_diff": -0.6666666666666667,
         "ci95_mean_diff": [
-          -4.761249999999999,
-          -1.3666666666666667
+          -4.755694444444444,
+          -1.3663888888888904
         ],
         "better": 22,
         "worse": 4,
@@ -1367,16 +1367,16 @@
         "direction": "lower is better"
       },
       "travel_km": {
-        "mean_diff": -9.643829120213361,
+        "mean_diff": -9.658375455004874,
         "median_diff": -5.275804587478849,
         "ci95_mean_diff": [
-          -15.280340730879807,
-          -5.073685684351141
+          -15.286328673363396,
+          -5.058162965577282
         ],
         "better": 20,
         "worse": 6,
         "ties": 4,
-        "wilcoxon_p": 8.156895637512207e-05,
+        "wilcoxon_p": 7.024407386779785e-05,
         "direction": "lower is better"
       },
       "units_deployed": {
@@ -1406,29 +1406,29 @@
         "direction": "lower is better"
       },
       "protected_per_cost": {
-        "mean_diff": 11.285491822991823,
+        "mean_diff": 11.264532227032227,
         "median_diff": 8.535714285714286,
         "ci95_mean_diff": [
-          7.040976340788841,
-          15.62704371091871
+          7.019407437469937,
+          15.607599266474264
         ],
         "better": 24,
         "worse": 2,
         "ties": 4,
-        "wilcoxon_p": 1.4901161193847656e-07,
+        "wilcoxon_p": 2.980232238769531e-07,
         "direction": "higher is better"
       },
       "treated_ha": {
-        "mean_diff": -2.7666666666666666,
+        "mean_diff": -2.6,
         "median_diff": -1.0,
         "ci95_mean_diff": [
-          -4.400833333333334,
-          -1.365833333333338
+          -4.2,
+          -1.2
         ],
-        "better": 18,
+        "better": 17,
         "worse": 1,
-        "ties": 11,
-        "wilcoxon_p": 0.0005791470520444348,
+        "ties": 12,
+        "wilcoxon_p": 0.0009299842165255839,
         "direction": "lower is better"
       }
     }
@@ -1455,12 +1455,12 @@
       "no_suppression: affected": 566.9,
       "baseline: affected": 320.6,
       "baseline: protected": 232.4,
-      "risk_aware: affected": 269.2,
-      "risk_aware: protected": 276.0,
-      "dynamic: affected": 280.6,
-      "dynamic: protected": 265.6,
-      "resource_optimised: affected": 305.1,
-      "resource_optimised: protected": 244.3
+      "risk_aware: affected": 269.9,
+      "risk_aware: protected": 275.4,
+      "dynamic: affected": 280.1,
+      "dynamic: protected": 265.7,
+      "resource_optimised: affected": 305.4,
+      "resource_optimised: protected": 243.9
     },
     {
       "condition": "shift",
@@ -1469,12 +1469,12 @@
       "no_suppression: affected": 273.3,
       "baseline: affected": 97.3,
       "baseline: protected": 167.9,
-      "risk_aware: affected": 69.0,
-      "risk_aware: protected": 193.4,
-      "dynamic: affected": 71.2,
-      "dynamic: protected": 192.9,
-      "resource_optimised: affected": 75.6,
-      "resource_optimised: protected": 188.9
+      "risk_aware: affected": 69.6,
+      "risk_aware: protected": 192.8,
+      "dynamic: affected": 71.5,
+      "dynamic: protected": 192.6,
+      "resource_optimised: affected": 75.8,
+      "resource_optimised: protected": 188.6
     },
     {
       "condition": "shift",
@@ -1485,8 +1485,8 @@
       "baseline: protected": 237.9,
       "risk_aware: affected": 201.8,
       "risk_aware: protected": 265.9,
-      "dynamic: affected": 208.6,
-      "dynamic: protected": 258.7,
+      "dynamic: affected": 207.8,
+      "dynamic: protected": 259.2,
       "resource_optimised: affected": 228.9,
       "resource_optimised: protected": 242.9
     },
@@ -1497,12 +1497,12 @@
       "no_suppression: affected": 370.6,
       "baseline: affected": 174.2,
       "baseline: protected": 186.7,
-      "risk_aware: affected": 143.9,
-      "risk_aware: protected": 211.2,
-      "dynamic: affected": 150.7,
+      "risk_aware: affected": 144.4,
+      "risk_aware: protected": 210.8,
+      "dynamic: affected": 150.3,
       "dynamic: protected": 205.8,
-      "resource_optimised: affected": 164.2,
-      "resource_optimised: protected": 194.6
+      "resource_optimised: affected": 164.4,
+      "resource_optimised: protected": 194.2
     },
     {
       "condition": "dryness",
@@ -1525,12 +1525,12 @@
       "no_suppression: affected": 297.0,
       "baseline: affected": 147.1,
       "baseline: protected": 140.4,
-      "risk_aware: affected": 77.1,
-      "risk_aware: protected": 201.9,
-      "dynamic: affected": 122.3,
-      "dynamic: protected": 159.6,
-      "resource_optimised: affected": 117.9,
-      "resource_optimised: protected": 164.3
+      "risk_aware: affected": 78.6,
+      "risk_aware: protected": 200.6,
+      "dynamic: affected": 122.9,
+      "dynamic: protected": 158.7,
+      "resource_optimised: affected": 118.4,
+      "resource_optimised: protected": 163.4
     },
     {
       "condition": "ignition_fuel",
@@ -1541,8 +1541,8 @@
       "baseline: protected": 228.7,
       "risk_aware: affected": 404.1,
       "risk_aware: protected": 250.7,
-      "dynamic: affected": 379.9,
-      "dynamic: protected": 275.4,
+      "dynamic: affected": 378.3,
+      "dynamic: protected": 276.4,
       "resource_optimised: affected": 434.1,
       "resource_optimised: protected": 227.7
     },
@@ -1617,64 +1617,64 @@
     },
     "dynamic": {
       "with_safety_mean": {
-        "affected_ha": 135.33333333333334,
-        "travel_km": 52.850264553431,
-        "agent_active_h": 6.583333333333333
+        "affected_ha": 135.1,
+        "travel_km": 52.95090803592033,
+        "agent_active_h": 6.5777777777777775
       },
       "without_safety_mean": {
-        "affected_ha": 130.1,
-        "travel_km": 52.64483319753684,
-        "agent_active_h": 6.55
+        "affected_ha": 130.46666666666667,
+        "travel_km": 52.44866807374374,
+        "agent_active_h": 6.561111111111112
       },
       "paired_on_minus_off": {
         "affected_ha": {
-          "mean_diff": 5.233333333333333,
+          "mean_diff": 4.633333333333334,
           "median_diff": 0.0,
           "ci95_mean_diff": [
-            -4.136666666666667,
-            16.534166666666664
+            -4.5675,
+            15.9
           ],
           "better": 4,
           "worse": 6,
           "ties": 20,
-          "wilcoxon_p": 0.322265625,
+          "wilcoxon_p": 0.390625,
           "direction": "lower is better"
         },
         "travel_km": {
-          "mean_diff": 0.2054313558941561,
+          "mean_diff": 0.5022399621765968,
           "median_diff": 0.0,
           "ci95_mean_diff": [
-            -1.8947669973996306,
-            2.9023938720868774
+            -1.6891306667734787,
+            3.103349669809543
           ],
-          "better": 5,
-          "worse": 11,
+          "better": 4,
+          "worse": 12,
           "ties": 14,
-          "wilcoxon_p": 0.596588134765625,
+          "wilcoxon_p": 0.231201171875,
           "direction": "lower is better"
         },
         "agent_active_h": {
-          "mean_diff": 0.03333333333333333,
+          "mean_diff": 0.016666666666666666,
           "median_diff": 0.0,
           "ci95_mean_diff": [
-            -0.40555555555555567,
-            0.5277777777777779
+            -0.42236111111111124,
+            0.5166666666666668
           ],
           "better": 6,
-          "worse": 5,
-          "ties": 19,
-          "wilcoxon_p": 0.8125,
+          "worse": 4,
+          "ties": 20,
+          "wilcoxon_p": 0.76953125,
           "direction": "lower is better"
         }
       }
     },
     "dynamic_vs_baseline_without_safety": {
       "affected_ha": {
-        "mean_diff": -30.033333333333335,
+        "mean_diff": -29.666666666666668,
         "median_diff": 0.0,
         "ci95_mean_diff": [
-          -65.21916666666667,
-          4.167499999999996
+          -64.61916666666666,
+          5.066666666666666
         ],
         "better": 12,
         "worse": 2,
@@ -1683,11 +1683,11 @@
         "direction": "lower is better"
       },
       "protected_ha": {
-        "mean_diff": 25.566666666666666,
+        "mean_diff": 25.0,
         "median_diff": -0.5,
         "ci95_mean_diff": [
-          -8.606666666666666,
-          60.339166666666635
+          -8.714999999999998,
+          59.77166666666664
         ],
         "better": 12,
         "worse": 15,
@@ -1697,5 +1697,5 @@
       }
     }
   },
-  "runtime_s": 60.43620467185974
+  "runtime_s": 124.39582824707031
 }

@@ -127,7 +127,8 @@ def add_agents(fig, snaps, history=None):
                                  hovertext=[f"{s['id']} {s['status']} cap {s['capacity']} target {s['target']}" for s in a], hoverinfo="text"))
 
 
-def fire_map(state, intensity, snaps=None, history=None, title="", height=640, prob=None, protected=None, alert_list=None):
+def fire_map(state, intensity, snaps=None, history=None, title="", height=640, prob=None, protected=None, alert_list=None,
+             disruption=None, wind=None):
     fig = go.Figure(go.Image(z=rgb(state, intensity, protected), hoverinfo="skip"))
     if prob is not None and (prob > 0).any():
         for lev, dash, col in ((0.5, "solid", "#ff6b00"), (0.1, "dot", "#ffb347")):
@@ -136,6 +137,24 @@ def fire_map(state, intensity, snaps=None, history=None, title="", height=640, p
                                      line=dict(color=col, width=2, dash=dash), name=f"forecast p≥{lev}", showlegend=True))
     if snaps:
         add_agents(fig, snaps, history)
+        bad = [a for a in snaps if a.get("failed")]
+        if bad:
+            fig.add_trace(go.Scatter(x=[a["c"] for a in bad], y=[a["r"] for a in bad], mode="markers+text",
+                                     marker=dict(symbol="x", size=20, color="#ff2d55", line=dict(color="white", width=1)),
+                                     text=[f"{a['id']} FAILED" for a in bad], textposition="top center",
+                                     textfont=dict(color="#ff2d55", size=11), name="failed unit (out of service)"))
+    if disruption and disruption.get("event", {}).get("secondary_ignition"):
+        r_, c_ = disruption["event"]["secondary_ignition"]
+        fig.add_trace(go.Scatter(x=[c_], y=[r_], mode="markers+text", marker=dict(symbol="star", size=22, color="#ffffff",
+                                 line=dict(color="#ff2d55", width=2)), text=["new ignition"], textposition="bottom center",
+                                 textfont=dict(color="white", size=11), name="secondary ignition (12th hour)"))
+    if wind is not None:
+        import math
+        to = math.radians((wind.wind_from_deg + 180) % 360)
+        x0, y0 = W - 7, 6
+        fig.add_annotation(x=x0 + 4 * math.sin(to), y=y0 - 4 * math.cos(to), ax=x0, ay=y0, xref="x", yref="y", axref="x", ayref="y",
+                           showarrow=True, arrowhead=3, arrowsize=1.5, arrowwidth=3, arrowcolor="#5ac8fa", text="")
+        fig.add_annotation(x=x0, y=y0 + 5, text=f"wind {wind.wind_ms:.0f} m/s", showarrow=False, font=dict(color="#5ac8fa", size=12))
     if alert_list:
         fig.add_trace(go.Scatter(x=[a["col"] for a in alert_list], y=[a["row"] for a in alert_list], mode="markers+text",
                                  marker=dict(symbol="triangle-up", size=18, color=[LEVEL_COLOR[a["level"]] for a in alert_list],
@@ -208,7 +227,7 @@ def new_session():
 if "live" not in st.session_state or submitted:
     new_session()
 
-TAB_NAMES = ['Command centre (live)', 'Fire prediction', 'Weather intelligence', 'Vulnerability & routes', 'Risk & ignition', 'Explainable AI', 'Strategy comparison', 'Performance analytics', 'Predictive models', 'Adaption AI', 'Alerts & methods', 'Data & provenance', 'About']
+TAB_NAMES = ['Command centre (live)', 'Wind Shift (12th hour)', 'Fire prediction', 'Weather intelligence', 'Vulnerability & routes', 'Risk & ignition', 'Explainable AI', 'Strategy comparison', 'Performance analytics', 'Predictive models', 'Adaption AI', 'Alerts & methods', 'Data & provenance', 'About']
 TABS = dict(zip(TAB_NAMES, st.tabs(TAB_NAMES)))
 
 # =====================================================================================================
@@ -241,6 +260,61 @@ with TABS['Command centre (live)']:
             st.session_state.sweep = None
             st.info("Weather changed: see the Weather intelligence tab for the before/after forecast.")
 
+    with st.expander("⚡ 12th-hour mission: THE WIND SHIFT (disrupt the running incident, no restart)",
+                     expanded=S.disruption_report is None):
+        dc = st.columns([1, 1, 1.3, 1.3, 1])
+        d_rev = dc[0].checkbox("Reverse the wind (+180°)", True, key="d_rev")
+        d_fac = dc[1].slider("Wind speed ×", 1.0, 2.5, 1.5, 0.1, key="d_fac")
+        ids = ["auto (most capable engaged unit)", "none"] + [a.id for a in S.mgr.agents if not a.failed]
+        d_fail = dc[2].selectbox("Unit failure", ids, key="d_fail")
+        d_ign = dc[3].selectbox("Secondary ignition", ["auto (≥1.5 km from the fire)", "none", "choose row/col"], key="d_ign")
+        rc_ = None
+        if d_ign == "choose row/col":
+            q = st.columns(2)
+            rc_ = (q[0].number_input("row", 5, H - 6, 12, key="d_r"), q[1].number_input("col", 5, W - 6, 12, key="d_c"))
+        S.autonomous = dc[4].toggle("Autonomous re-planning", value=S.autonomous, key="d_auto",
+                                    help="Detects wind changes, new fire fronts and unit failures every step and re-plans all units at once.")
+        if st.button("⚡ Trigger disruption NOW", type="primary", disabled=S.done or S.strategy_name == "no_suppression"):
+            from fireline.disruption import Disruption
+            dd = Disruption(wind_reverse=d_rev, wind_speed_factor=d_fac,
+                            fail_unit=None if d_fail == "none" else ("auto" if d_fail.startswith("auto") else d_fail),
+                            secondary_ignition=None if d_ign == "none" else (tuple(map(int, rc_)) if rc_ else "auto"),
+                            seed=int(getattr(S.scenario, "seed", 0)))
+            with st.spinner("Applying disruption, reassessing risk, re-planning, and running original vs adapted to the end…"):
+                S.disrupt(dd)
+            st.session_state.sweep = None
+        R = S.disruption_report
+        if R:
+            ev = R["event"]
+            st.markdown(f"**Disruption at t = {ev['t_min']:.0f} min:** wind {ev['old_weather']['wind_ms']:.1f} → "
+                        f"{ev['new_weather']['wind_ms']:.1f} m/s, from {ev['old_weather']['wind_from_deg']:.0f}° → "
+                        f"{ev['new_weather']['wind_from_deg']:.0f}°"
+                        + (f" · unit **{ev['failed_unit']['id']}** failed (out of service)" if ev.get("failed_unit") else "")
+                        + (f" · new ignition at row {ev['secondary_ignition'][0]}, col {ev['secondary_ignition'][1]}" if ev.get("secondary_ignition") else ""))
+            rp = R.get("replan") or {}
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Risk reassessment", f"{R['reassess_ms']:.0f} ms", help="New ensemble forecast + settlement alerts with the new weather and fires")
+            m2.metric("Re-planning", f"{rp.get('replan_ms', 0):.0f} ms", help="Time for the planner to re-task every available unit")
+            m3.metric("Unit tasks changed", len(rp.get("changes", [])))
+            m4.metric("Settlement alerts", f"{len(R['alerts_before'])} → {len(R['alerts_after'])}")
+            if R.get("comparison"):
+                o, a_ = R["comparison"]["original"], R["comparison"]["adapted"]
+                rows_ = [(lbl, o[k], a_[k]) for lbl, k in (("Additional area affected after disruption (ha)", "additional_affected_after_disruption_ha"),
+                                                         ("Affected at end (ha)", "affected_ha"), ("Protected vs no suppression (ha)", "protected_ha"),
+                                                         ("Water used after disruption (L)", "water_after_disruption_l"),
+                                                         ("Travel after disruption (km)", "travel_after_disruption_km"),
+                                                         ("Unit-hours after disruption", "agent_h_after_disruption"),
+                                                         ("Minutes until a unit is sent to the new fire", "secondary_first_unit_min"))]
+                st.markdown("**Original vs adapted strategy, identical disruption, run to the end of the incident (simulated)**")
+                st.dataframe(pd.DataFrame([{"metric": l, "original plan (stale picture)": None if v1 is None else round(float(v1), 1),
+                                            "adapted (autonomous re-plan)": None if v2 is None else round(float(v2), 1)} for l, v1, v2 in rows_]),
+                             hide_index=True, use_container_width=True)
+                st.caption("Original = the pre-disruption plan keeps using the old weather and learns of the new fire only after the "
+                           "60-min dispatch delay. Adapted = immediate re-planning of every unit across all fire fronts. Same physics, "
+                           "weather, failure and ignition. One incident is not evidence: see Performance analytics for 30 paired fires.")
+            if rp.get("changes"):
+                st.dataframe(pd.DataFrame(rp["changes"]).astype(str), hide_index=True, use_container_width=True)
+
     @st.fragment(run_every=1.2 if st.session_state.get("playing") else None)
     def live():
         S: IncidentSession = st.session_state.live
@@ -271,7 +345,7 @@ with TABS['Command centre (live)']:
             from fireline.accounting import protected_mask
             prot = protected_mask(S.sim.state.state, S.cf.state.state, S.treated)
         left.plotly_chart(fire_map(S.sim.state.state, S.sim.state.intensity, S.mgr.snapshot(), S.agent_frames, prob=fc["prob"][horizon],
-                                   protected=prot, alert_list=al,
+                                   protected=prot, alert_list=al, disruption=S.disruption_report, wind=w,
                                    title=f"{LABEL[S.strategy_name]} · t = {k['t_min']:.0f} min · forecast contours for +{horizon} min"),
                           use_container_width=True)
         with right:
@@ -451,6 +525,54 @@ with TABS['Strategy comparison']:
 # =====================================================================================================
 # TAB 4: experiments
 # =====================================================================================================
+# =====================================================================================================
+# TAB: 12th-hour mission results (30 paired disrupted fires)
+# =====================================================================================================
+with TABS['Wind Shift (12th hour)']:
+    st.subheader("THE WIND SHIFT: original vs dynamically adapted strategy under identical disruptions")
+    f = path("results/disruption_summary.json")
+    if not f.exists():
+        st.warning("Run `python scripts/run_disruption_experiments.py` first.")
+    else:
+        D = json.load(open(f)); dfd = pd.read_csv(path("results/disruption_experiments.csv"))
+        dd = D["disruption"]
+        st.markdown(f"**{D['n_scenarios']} simulated fires** (evaluation seeds {D['eval_seeds'][0]}–{D['eval_seeds'][1]-1}). At "
+                    f"t = {dd['at_step']*10} min each running incident gets the same disruption: wind reversed (+180°), wind × "
+                    f"{dd['wind_speed_factor']}, the most capable engaged unit fails for good, and a second fire starts ≥ "
+                    f"{dd['min_separation_cells']*100/1000:.1f} km away. From the identical state, the incident continues twice to 8 h. "
+                    f"{D['definition']}")
+        rows_ = []
+        for stn in ("baseline", "dynamic", "resource_optimised"):
+            P = D["paired_adapted_minus_original"][stn]; Sm = D["summary"]
+            x = P["additional_affected_after_disruption_ha"]
+            rows_.append({"strategy": LABEL.get(stn, stn),
+                          "extra area after disruption, original (ha)": round(Sm[f"{stn}|original"]["additional_affected_after_disruption_ha"]["mean"], 1),
+                          "adapted (ha)": round(Sm[f"{stn}|adapted"]["additional_affected_after_disruption_ha"]["mean"], 1),
+                          "difference [95% CI]": f"{x['mean_diff']:+.1f} [{x['ci95_mean_diff'][0]:+.1f}, {x['ci95_mean_diff'][1]:+.1f}]",
+                          "adapted better / worse / tie": f"{x['better']} / {x['worse']} / {x['ties']}",
+                          "Wilcoxon p": round(x["wilcoxon_p"], 4),
+                          "median re-planning time (ms)": round(D["replan_ms"][stn]["median"], 1),
+                          "minutes to first unit on new fire (orig → adapted, median)":
+                              f"{D['checks'][stn]['median_minutes_to_first_unit_on_secondary_original']:.0f} → {D['checks'][stn]['median_minutes_to_first_unit_on_secondary_adapted']:.0f}",
+                          "failed unit never reused": D["checks"][stn]["failed_unit_never_reused"]})
+        st.dataframe(pd.DataFrame(rows_), hide_index=True, use_container_width=True)
+        metric = st.selectbox("Metric (per fire)", ["additional_affected_after_disruption_ha", "protected_ha", "water_after_disruption_l",
+                                                    "travel_after_disruption_km", "agent_h_after_disruption", "units_deployed", "replan_ms"], key="dmet")
+        st.plotly_chart(px.box(dfd, x="strategy", y=metric, color="mode", points="all"), use_container_width=True)
+        piv = dfd.pivot_table(index=["seed"], columns=["strategy", "mode"], values="additional_affected_after_disruption_ha")
+        figp = go.Figure()
+        for stn, col in (("baseline", "#8e8e93"), ("dynamic", "#ff9500"), ("resource_optimised", "#34c759")):
+            if (stn, "original") in piv:
+                figp.add_trace(go.Scatter(x=piv[(stn, "original")], y=piv[(stn, "adapted")], mode="markers", name=LABEL.get(stn, stn), marker=dict(color=col, size=9)))
+        mx = float(np.nanmax(piv.values)) if piv.size else 1
+        figp.add_trace(go.Scatter(x=[0, mx], y=[0, mx], mode="lines", line=dict(color="white", dash="dash"), name="no difference"))
+        figp.update_layout(title="Each fire: extra hectares after the disruption (below the line = adapting helped)", height=460,
+                           xaxis_title="original plan (ha)", yaxis_title="adapted (ha)")
+        st.plotly_chart(figp, use_container_width=True)
+        st.caption("p-values: two-sided Wilcoxon signed-rank test on the 30 paired differences (zero differences dropped); CI: "
+                   "bootstrap of the mean difference, 2,000 resamples. Resource use after the disruption and full metrics are in "
+                   "results/disruption_summary.json. SIMULATED outcomes.")
+
 with TABS['Performance analytics']:
     f = path("results/experiments_summary.json")
     if not f.exists():

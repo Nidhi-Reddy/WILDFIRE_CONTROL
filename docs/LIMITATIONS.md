@@ -34,3 +34,14 @@
     but wording and translation quality are not verified by native speakers.
 15. Route hazard avoidance uses the deterministic no-suppression forecast; it does not model smoke, visibility or
     escape routes.
+16. 12th-hour "original vs adapted" depends on how "original" is defined (stale weather, new fire known after the
+    60-min dispatch delay, no fleet re-evaluation). A faster-reporting original would show a smaller benefit. The L1
+    baseline gains little from adapting (p = 0.12).
+17. The spread model is still 0.035 PR-AUC below the published conv-autoencoder (0.249 vs 0.284). The improvement round
+    found no reliable gain (+0.001 on test). The NDWS mirror has no coordinates or dates, so geographic and seasonal
+    subsets cannot be evaluated for the spread model.
+18. The fire-activity model's skill varies strongly by year (test AP 0.079 in 2024, 0.021 in 2025, 0.080 in 2026) and by
+    area (highlands 0.085, plains 0.046). It is a LOW-CONFIDENCE fire-activity indicator, not a reliable ignition
+    predictor. A richer-history candidate improved validation but not test and was not adopted.
+19. The planner's asset weight is 0.0 (chosen on tuning seeds); settlements are protected through the alert system and
+    the vulnerability map (which keeps weight 5), not through extra planner priority.

@@ -11,7 +11,7 @@ from scipy.sparse.csgraph import dijkstra
 
 from fireline.sim.engine import NEIGH, FUEL, BURNING, WET
 
-IDLE, MOVING, WORKING, COOLDOWN = "idle", "moving", "working", "cooldown"
+IDLE, MOVING, WORKING, COOLDOWN, FAILED = "idle", "moving", "working", "cooldown", "failed"
 ACTIONS = {"crew": ("line", "attack"), "engine": ("wet", "attack"), "helicopter": ("drop",)}
 WORK_MIN = {"line": None, "attack": None, "wet": 10.0, "drop": 2.0}
 
@@ -41,17 +41,18 @@ class Agent:
     reserved: bool = False             # held in reserve by a resource-limiting strategy (not dispatched)
     tasks: int = 0                     # assignments accepted (a unit with tasks > 0 counts as deployed)
     reroutes: int = 0
+    failed: bool = False               # permanently out of service (12th-hour unit failure); never reused
 
     @property
     def available(self):
-        return self.status != COOLDOWN and not self.reserved
+        return self.status not in (COOLDOWN, FAILED) and not self.reserved and not self.failed
 
     def snapshot(self):
         return {"id": self.id, "kind": self.kind, "r": self.r, "c": self.c, "status": self.status,
                 "target": list(self.target) if self.target else None, "capacity": round(self.capacity, 1),
                 "cooldown_left": round(self.cooldown_left, 1), "travel_km": round(self.travel_m / 1000, 3),
                 "reserved": self.reserved, "water_used_l": round(self.water_used_l, 1), "tasks": self.tasks,
-                "reroutes": self.reroutes, "path": [list(map(int, p)) for p in self.path]}
+                "reroutes": self.reroutes, "failed": self.failed, "path": [list(map(int, p)) for p in self.path]}
 
 
 class TravelModel:
@@ -215,6 +216,8 @@ class AgentManager:
         blocked = self.blocked(sim)
         for a in self.agents:
             budget = minutes * 60.0
+            if a.failed:
+                continue
             if a.status == COOLDOWN:
                 a.cooldown_left -= minutes
                 if a.cooldown_left <= 0:
@@ -349,16 +352,31 @@ class AgentManager:
         return a
 
     def fleet_counts(self, deployed_only=False) -> dict:
+        """deployed_only=False: units that can still be used (failed units excluded).
+        deployed_only=True : units that were ever tasked (failed units included: their use is preserved)."""
         out = {"crew": 0, "engine": 0, "helicopter": 0}
         for a in self.agents:
-            if not deployed_only or a.tasks > 0:
+            if deployed_only:
+                if a.tasks > 0:
+                    out[a.kind] += 1
+            elif not a.failed:
                 out[a.kind] += 1
         return out
+
+    def fail_unit(self, unit_id: str, t_min: float, reason: str = "unit failure") -> Agent:
+        """Take one unit out of service for good. Its position, travel, water and work so far are kept (resource
+        consumption is preserved); its current task is dropped and it can never be assigned again."""
+        a = next(x for x in self.agents if x.id == unit_id)
+        prev = a.target
+        a.failed, a.status, a.target, a.path, a.work_left, a.reserved = True, FAILED, None, [], 0.0, False
+        self.log.append({"t_min": t_min, "agent": a.id, "target": list(prev) if prev else None, "action": "failed",
+                         "reassigned": False, "reason": reason})
+        return a
 
     def set_active_fleet(self, fleet: dict):
         """Reserve every unit beyond fleet[kind] (engaged units are kept first). Reserved units drop their task."""
         for kind in ("crew", "engine", "helicopter"):
-            units = [a for a in self.agents if a.kind == kind]
+            units = [a for a in self.agents if a.kind == kind and not a.failed]
             units.sort(key=lambda a: (a.target is None, a.id))
             for i, a in enumerate(units):
                 keep = i < int(fleet.get(kind, 0))

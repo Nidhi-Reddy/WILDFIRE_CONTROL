@@ -24,6 +24,28 @@ from fireline.sim.engine import FUEL, BURNING, WET, FIRELINE
 BIG = 1e9
 
 
+def fire_fronts(sim, arr=None, join_cells=2):
+    """Separate fire fronts. A front = burning cells (plus, if given, the cells the no-suppression forecast says
+    they reach) joined if within `join_cells` cells of each other. Returns (labels, n, info) where info[k] has the
+    front's burning cells, forecast growth (cells) and exposed cells threatened."""
+    st = sim.state.state
+    burning = st == BURNING
+    region = burning | (np.isfinite(arr) if arr is not None else False)
+    lab, n = ndimage.label(ndimage.binary_dilation(region, iterations=join_cells), structure=np.ones((3, 3)))
+    lab = np.where(region, lab, 0)
+    info = {}
+    for k in range(1, n + 1):
+        m = lab == k
+        b = int((m & burning).sum())
+        if b == 0:
+            continue
+        g = int((m & np.isfinite(arr)).sum()) if arr is not None else 0
+        info[k] = {"burning_cells": b, "growth_cells": g,
+                   "exposed_threatened": int((m & (sim.L["exposure"] > 0)).sum()),
+                   "centroid": [float(x) for x in np.argwhere(m & burning).mean(0)]}
+    return lab, len(info), info
+
+
 class Strategy:
     name = "none"
     level = 0
@@ -43,6 +65,9 @@ class Baseline(Strategy):
 
     def plan(self, sim, mgr, ctx):
         perim, fuel_n = sim.perimeter()
+        ex = ctx.get("exclude_mask")
+        if ex is not None:
+            perim = perim & ~ex
         cells = np.argwhere(perim)
         if not len(cells):
             return []
@@ -100,10 +125,25 @@ class RiskAware(Strategy):
             cand.append((int(r), int(c), "ahead", 1.0 * (1 + self.w_asset * thr_count[r, c])))
         for r, c in np.argwhere(perim):
             cand.append((int(r), int(c), "attack", float(fuel_n[r, c]) * (1 + self.w_asset * thr_count[r, c])))
+        ex = ctx.get("exclude_mask")
+        if ex is not None:                                  # cells this planner does not know about (stale picture)
+            cand = [x for x in cand if not ex[x[0], x[1]]]
         if not cand:
             return []
         cand.sort(key=lambda x: -x[3])
-        cand = cand[:250]
+        lab, nfront, finfo = fire_fronts(sim, arr)
+        ctx["fronts"] = finfo
+        if nfront >= 2 and self.cfg["optimiser"].get("multi_front", True):
+            # keep the best candidates of EVERY front, so a small new fire is not crowded out of the shortlist
+            per = max(250 // nfront, 40)
+            keep, seen = [], {}
+            for x in cand:
+                k = lab[x[0], x[1]]
+                if seen.get(k, 0) < per:
+                    keep.append(x); seen[k] = seen.get(k, 0) + 1
+            cand = keep
+        else:
+            cand = cand[:250]
         agents = [a for a in mgr.agents if a.available and (self.replan_all or (a.status == "idle" and a.target is None))]
         if not agents:
             return []
@@ -129,6 +169,11 @@ class RiskAware(Strategy):
                 S[i, j] = val / max(hours, 1 / 60)
                 act_of[(i, j)] = act
         rows, cols = linear_sum_assignment(-S)
+        forced = set()
+        if nfront >= 2 and self.cfg["optimiser"].get("multi_front", True):
+            before = dict(zip(rows.tolist(), cols.tolist()))
+            rows, cols = self._cover_fronts(S, rows, cols, agents, cand, lab, finfo, mgr)
+            forced = {int(i) for i, j in zip(rows, cols) if before.get(int(i)) != int(j)}
         out = []
         for i, j in zip(rows, cols):
             if S[i, j] <= -BIG / 2:
@@ -138,18 +183,60 @@ class RiskAware(Strategy):
             if self.replan_all and a.target is not None:
                 same = a.target[:2] == (r, c)
                 cur_ok = mgr.feasible(a, sim, a.target[0], a.target[1], a.target[2])
-                if same or (cur_ok and S[i, j] < self.gain * max(a.target_score, 1e-9)):
+                if same or (cur_ok and S[i, j] < self.gain * max(a.target_score, 1e-9) and i not in forced):
                     continue
                 prev = a.target
                 a.target = None  # release before reassigning
             else:
                 prev = None
-            if mgr.assign(a, sim, r, c, act_of[(i, j)], score=S[i, j],
-                          reason=f"{kind}: value {val:.1f} ha-eq, {S[i, j]:.1f} ha-eq/h" + (f" (replaces {list(prev)})" if prev else "")):
+            why = f"{kind}: value {val:.1f} ha-eq, {S[i, j]:.1f} ha-eq/h" + (f" (replaces {list(prev)})" if prev else "")
+            if i in forced:
+                why = f"multi-fire coverage: only unit sent to fire front {int(lab[r, c])}; " + why
+            if mgr.assign(a, sim, r, c, act_of[(i, j)], score=S[i, j], reason=why):
                 if prev is not None:
                     mgr.log[-1]["reassigned"] = True
                 out.append((a.id, r, c, act_of[(i, j)]))
         return out
+
+
+    def _cover_fronts(self, S, rows, cols, agents, cand, lab, finfo, mgr):
+        """Multi-fire coordination. Hungarian assignment maximises total value per hour, which can send every unit
+        to the larger fire. Rule: every growing front gets at least one unit if some unit can reach it: for each
+        uncovered front (largest forecast growth first) the agent with the best feasible score for that front is
+        moved there, provided its current front keeps at least one unit. Units already working a front count."""
+        front_of = np.array([lab[c[0], c[1]] for c in cand])
+        assign = dict(zip(rows.tolist(), cols.tolist()))
+        assign = {i: j for i, j in assign.items() if S[i, j] > -BIG / 2}
+        def covered():
+            cov = {}
+            for i, j in assign.items():
+                cov.setdefault(int(front_of[j]), []).append(i)
+            for a in mgr.agents:                                  # units busy elsewhere (not in this round)
+                if a.target is not None and a not in agents:
+                    k = int(lab[a.target[0], a.target[1]])
+                    cov.setdefault(k, []).append(-1)
+            return cov
+        used_cols = set(assign.values())
+        for k in sorted(finfo, key=lambda k: -finfo[k]["growth_cells"] - finfo[k]["burning_cells"]):
+            cov = covered()
+            if cov.get(k):
+                continue
+            cols_k = [j for j in range(len(cand)) if front_of[j] == k and j not in used_cols]
+            best = None
+            for i in range(len(agents)):
+                ki = int(front_of[assign[i]]) if i in assign else None
+                if ki is not None and len(cov.get(ki, [])) <= 1:
+                    continue                                      # would uncover its own front
+                for j in cols_k:
+                    if S[i, j] > -BIG / 2 and (best is None or S[i, j] > best[0]):
+                        best = (S[i, j], i, j)
+            if best is not None:
+                _, i, j = best
+                if i in assign:
+                    used_cols.discard(assign[i])
+                assign[i] = j; used_cols.add(j)
+        r = np.array(sorted(assign), dtype=int)
+        return r, np.array([assign[i] for i in r], dtype=int)
 
 
 class Dynamic(RiskAware):

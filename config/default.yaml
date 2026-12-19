@@ -62,7 +62,8 @@ agents:
 
 optimiser:
   horizon_steps: 6               # forecast horizon for line building (1 h)
-  asset_weight: 5.0              # ha-equivalents per exposed built-up cell (tuned on tuning seeds only)
+  asset_weight: 0.0              # ha-equivalents per exposed built-up cell; 0.0 = value chosen on tuning seeds 0-19 (scripts/run_experiments.py)
+  vulnerability_asset_weight: 5.0  # weight of exposed built-up cells in the vulnerability MAP (display only, not the planner)
   safety_margin_min: 10
   reassign_gain: 1.2             # L3 switches target only if the new score is 20% better
 

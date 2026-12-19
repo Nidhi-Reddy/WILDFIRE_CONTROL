@@ -16,7 +16,14 @@ left alone, and how many resources that costs.
 | What if wind/weather changes? | "Change the weather NOW" → forecast, zones, fleet and tasks are recomputed |
 | Who must be warned? | simulated settlement alerts (EVACUATE / WARNING / WATCH, CAP format, nothing sent); Vulnerability & routes tab |
 | Why did the system decide this? | Explainable AI tab (SHAP, confidence, unit decision reasons) |
+| 12th hour: what if the wind reverses, a unit fails and a second fire starts? | Command centre → ⚡ 12th-hour mission → Trigger disruption NOW; Wind Shift (12th hour) tab for 30 paired fires (docs/WIND_SHIFT.md) |
 | Where does Adaption AI come in? | AI briefing panel under the map and the Adaption AI tab (grounded text, local-language alerts, dataset adaptation) |
+
+**12th-hour demo (2 minutes):** +1 h twice → open "⚡ 12th-hour mission: THE WIND SHIFT" → Trigger disruption NOW →
+read the panel (re-planning time, task changes, alerts before → after, original vs adapted for this incident) → +1 h:
+the map shows the reversed wind arrow, the new fire (star), the failed unit (red X) and units going to both fires →
+"Wind Shift (12th hour)" tab: over 30 paired fires adapting cuts the extra burned area by 29 ha for L3 (24 of 30 fires,
+p = 0.010) and by 61 ha for L4 (p = 0.001); a unit reaches the new fire after a median 10 min instead of 70.
 
 **Demo story (about 3 minutes)**
 1. Command centre: press **+1 h**. Units dispatch after the 60-min detection/dispatch delay; KPI cards, forecast
@@ -39,12 +46,12 @@ left alone, and how many resources that costs.
   That is about 17× better than chance but a modest gain over climatology: fire activity here is driven mostly by
   season and past fire history. It is an activity proxy, not verified ignition points.
 - Strategies (simulated, 30 scenarios, areas at 480 min): no suppression 372 ha mean affected. L1 baseline 162 ha,
-  L2 131 ha, L3 135 ha (L3 vs L1 −26.5 ha, better in 13, worse in 2, Wilcoxon p = 0.013). L2/L3 use slightly more
+  L2 131 ha, L3 135 ha (L3 vs L1 −26.8 ha, better in 13, worse in 2, Wilcoxon p = 0.013). L2/L3 use slightly more
   units and travel.
 - L4 resource-optimised: 147 ha affected using 2.1 units on average vs 3.7 for L3 (−1.6 units, better in 26 of 30,
-  p < 0.001), −2.9 unit-hours, −9.6 km travel. The price is +11.8 ha more affected than L3 (p = 0.07). It answers
+  p < 0.001), −2.9 unit-hours, −9.7 km travel. The price is +12.2 ha more affected than L3 (p = 0.054). It answers
   "cheapest fleet that keeps most of the benefit", not "least damage".
-- Hazard-aware routing (units avoid cells predicted to burn within 30 min) costs +1.7 ha (L1) and +5.2 ha (L3) on
+- Hazard-aware routing (units avoid cells predicted to burn within 30 min) costs +1.7 ha (L1) and +4.6 ha (L3) on
   average, neither significant: safety at a small, statistically undetectable cost.
 - Most fires are caught by every strategy (median affected 6 ha); differences come from the fires that escape
   initial attack. These are outcomes inside our model, not validated real-world effectiveness.

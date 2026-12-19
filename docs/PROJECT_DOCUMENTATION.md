@@ -11,10 +11,10 @@ Fireline is an offline wildfire decision-support system for OOTY HACKS 2026, Mis
 | Spread model (LightGBM) PR-AUC on held-out test | 0.249 (95% CI 0.237 to 0.258) vs 0.224 logistic regression, 0.107 persistence | reports/spread\_model\_metrics.json |
 | Spread model plain accuracy | 97.3%, but always guessing “no fire” scores 98.75% (see Accuracy section) | derived from the same file |
 | Fire-activity model (LightGBM) PR-AUC on 2024 to 2026 | 0.057 vs 0.046 climatology, 0.052 logistic regression | reports/ignition\_model\_metrics.json |
-| Best strategy vs simple baseline (30 simulated fires) | 26.5 ha less land affected (13 better, 2 worse, p = 0.013) | results/experiments\_summary.json |
-| Resource-optimised strategy vs best strategy | 1.6 fewer units (26 of 30 fires), 11.8 ha more affected | same |
+| Best strategy vs simple baseline (30 simulated fires) | 26.8 ha less land affected (13 better, 2 worse, p = 0.013) | results/experiments\_summary.json |
+| Resource-optimised strategy vs best strategy | 1.6 fewer units (26 of 30 fires), 12.2 ha more affected | same |
 | Adaption AI briefings on 40 unseen incidents | 40 of 40 passed the number check | reports/adaption/briefing\_eval.json |
-| Automated tests | 45 pass, also from a fresh unzip | reports/test\_results.txt |
+| Automated tests | 52 pass, also from a fresh unzip | reports/test\_results.txt |
 
 Data types are kept apart throughout: observed (satellite and terrain data), derived (features computed from them), simulated (fire runs from our simulator) and synthetic (test weather and scenarios).
 
@@ -137,29 +137,76 @@ Across 30 paired simulated fires, every strategy cuts the affected area by more 
 | --- | --- | --- | --- | --- | --- | --- |
 | No suppression | 372.1 \[280.7, 470.8\] | 0 | 0 | 0 | 0 | 0 |
 | L1 Baseline | 161.9 \[76.8, 256.5\] | 200.6 \[159.6, 247.3\] | 3.3 | 9.0 | 49.8 | 5.5 |
-| L2 Risk-aware | 131.0 \[60.3, 213.3\] | 227.2 \[184.1, 270.8\] | 3.6 | 9.5 | 51.8 | 6.3 |
-| L3 Dynamic | 135.3 \[62.4, 222.9\] | 223.6 \[182.0, 266.3\] | 3.7 | 9.6 | 52.9 | 6.6 |
-| L4 Resource-optimised | 147.1 \[68.3, 236.9\] | 214.1 \[173.9, 254.0\] | 2.1 | 6.7 | 43.2 | 3.7 |
+| L2 Risk-aware | 131.3 \[60.7, 213.3\] | 226.9 \[183.7, 270.6\] | 3.6 | 9.5 | 51.8 | 6.3 |
+| L3 Dynamic | 135.1 \[62.4, 221.2\] | 223.7 \[182.2, 266.6\] | 3.7 | 9.6 | 52.9 | 6.6 |
+| L4 Resource-optimised | 147.3 \[68.3, 237.0\] | 213.9 \[173.9, 253.9\] | 2.1 | 6.7 | 43.2 | 3.7 |
 
 Confidence intervals are bootstrap 95%. They are wide because fire size varies a lot between scenarios (median affected is 6 ha for every strategy, but strong-wind grass fires reach 300 to 430 ha). The paired comparisons below remove that variation.
 
 | Paired comparison | Difference \[95% CI\] | Better / worse / tie | Wilcoxon p |
 | --- | --- | --- | --- |
-| L3 vs L1, affected ha | -26.5 \[-60.0, 2.1\] | 13 / 2 / 15 | 0.013 |
-| L2 vs L1, affected ha | -30.9 \[-66.9, 5.2\] | 11 / 4 / 15 | 0.083 |
+| L3 vs L1, affected ha | -26.8 \[-60.5, 1.9\] | 13 / 2 / 15 | 0.013 |
+| L2 vs L1, affected ha | -30.6 \[-66.3, 5.2\] | 11 / 4 / 15 | 0.083 |
 | L4 vs L3, units deployed | -1.6 \[-2.0, -1.3\] | 26 / 0 / 4 | < 0.001 |
-| L4 vs L3, travel km | -9.6 \[-15.3, -5.1\] | 20 / 6 / 4 | < 0.001 |
+| L4 vs L3, travel km | -9.7 \[-15.3, -5.1\] | 20 / 6 / 4 | < 0.001 |
 | L4 vs L3, agent-hours | -2.9 \[-4.8, -1.4\] | 22 / 4 / 4 | < 0.001 |
 | L4 vs L3, protected ha per cost unit | +11.3 \[7.0, 15.6\] | 24 / 2 / 4 | < 0.001 |
-| L4 vs L3, affected ha | +11.8 \[1.5, 25.5\] | 2 / 9 / 19 | 0.070 |
+| L4 vs L3, affected ha | +12.2 \[1.8, 25.8\] | 2 / 9 / 19 | 0.070 |
 
 **Trade-off:** L3 and L2 burn the least; L4 gives the most protection per unit of cost. L3 uses slightly more units and travel than L1 (0.4 units, p = 0.004).
 
 **By condition:** in moderate wind (under 7 m/s), all smart strategies hold fires to 8 to 10 ha on average against 23 ha for L1. In strong wind, all strategies struggle (269 to 321 ha).
 
-**Route-safety check:** with safe routing switched off, affected area changes by +1.7 ha (L1, p = 0.23) and +5.2 ha (L3, p = 0.32). That difference is not significant, so the safety rule protects crews at no clear cost.
+**Route-safety check:** with safe routing switched off, affected area changes by +1.7 ha (L1, p = 0.23) and +4.6 ha (L3, p = 0.39). That difference is not significant, so the safety rule protects crews at no clear cost.
 
-**Demo incident (dashboard default, one fire):** no suppression 582 ha; L1 122 ha affected, 436 ha protected with 5 units; L3 346 ha; L4 410 ha with 3 units. On this single fire the simple baseline happens to win. One fire is not evidence, which is why the 30-fire comparison is the main result.
+**Demo incident (dashboard default, one fire):** no suppression 582 ha; L1 122 ha affected, 436 ha protected with 5 units; L3 243 ha; L4 177 ha with 3 units. On this single fire the simple baseline happens to win. One fire is not evidence, which is why the 30-fire comparison is the main result.
+
+Results were re-run on 19 Dec 2026 evening after two changes. First, the multi-fire coordination rule was added. Second, a config fix: the dashboard planner now uses the asset weight chosen on tuning seeds (0.0), the same weight the experiments use.
+
+## 12th-hour mission: The Wind Shift
+
+Adapting to the disruption cuts the extra burned area by 29 ha for L3 (24 of 30 fires, p = 0.010) and by 61 ha for L4 (24 of 30, p = 0.001). A unit reaches the new fire after a median 10 minutes instead of 70. At 180 minutes into each of 30 simulated fires, the running incident gets an identical disruption, with no restart:
+
+- the wind reverses and blows 1.5 times faster
+- the most capable engaged unit fails for good
+- a second fire starts at least 1.5 km away
+
+From that identical state, the incident is run to 8 hours twice. In the **original** run, the old plan keeps using the old weather and learns of the new fire only after the 60-minute dispatch delay. In the **adapted** run, every unit is re-planned at once across all fire fronts.
+
+| Strategy | Extra burned area after disruption, original to adapted (ha) | Difference \[95% CI\] | Adapted better / worse | p | Median re-planning time |
+| --- | --- | --- | --- | --- | --- |
+| L1 Baseline | 606.4 to 594.7 | -11.6 \[-24.5, -0.4\] | 11 / 7 | 0.12 | 9 ms |
+| L3 Dynamic | 546.5 to 517.4 | -29.2 \[-66.0, 0.0\] | 24 / 6 | 0.010 | 15 ms |
+| L4 Resource-optimised | 584.6 to 523.3 | -61.3 \[-121.5, -16.1\] | 24 / 6 | 0.001 | 2.2 s |
+
+All the PDF’s operating rules are enforced and tested:
+
+- the simulation is never restarted
+- burned land stays burned
+- resources already used stay counted
+- a failed unit is never reused (0 of 180 runs)
+- no units are added
+- units never jump between cells
+
+In the dashboard, Command centre, then “12th-hour mission”, then “Trigger disruption NOW” applies the disruption live and shows original vs adapted for that incident. The “Wind Shift (12th hour)” tab shows the 30-fire results. Details: docs/WIND\_SHIFT.md.
+
+## Model improvement round and resource efficiency
+
+Neither model improved reliably, so both current models stay. New candidates were chosen on validation data only. The test data was scored once, for the chosen candidate and for the current model.
+
+| Model | Current: validation / test PR-AUC | Best new candidate: validation / test PR-AUC | Decision |
+| --- | --- | --- | --- |
+| Next-day spread | 0.184 / 0.249 | 0.193 / 0.250 (10 new features, slower learning) | Kept current: +0.001 on test is within noise; F1 rose 0.327 to 0.338 |
+| Fire activity | 0.086 / 0.057 | 0.124 / 0.043 (8 more fire-history features) | Kept current: the validation gain did not hold on 2024 to 2026 |
+
+**Fire-activity diagnosis.**
+
+- **What the labels are:** cell-months, not cell-days. 67% of positive cell-months rest on a single satellite detection, and the labels include managed and agricultural burning. They measure satellite-observed fire activity, not ignitions.
+- **How skill varies:** test PR-AUC changes a lot by year (0.079 in 2024, 0.021 in 2025, 0.080 in 2026). It is 0.085 in the highlands against 0.046 in the plains, and 0.061 in the January to April fire season against 0.007 in the rest of the year.
+- **Calibration:** ECE is 0.0004.
+- **Decision:** the model is kept as a low-confidence fire-activity indicator, not a reliable ignition predictor.
+
+**Equal budgets.** Smart dispatch (L3) and simple dispatch (L1) were given exactly the same fleet, at six budget levels, on the same 30 fires. L3 leaves less land affected at every level: -1.2, -4.3, -11.1, -12.8, -26.1 and -26.8 ha. Every level has p ≤ 0.014. At mid-size budgets L3 also uses about 620 L less water (p < 0.01), but it uses about 1 more unit-hour. For the same protection target (80% of what L1 protects with the full fleet), L3 needs a cheaper fleet in 4 fires and never needs a more expensive one.
 
 ## Adaption AI
 
@@ -225,7 +272,7 @@ py -3.13 -m venv .venv
 python -m pip install -r requirements.txt
 Set-Content -Path .env -Value "ADAPTION_API_KEY=<your key>" -Encoding ascii   # optional, enables AI briefings
 streamlit run app\streamlit_app.py      # opens http://localhost:8501
-python -m pytest -q                     # 45 tests, about 1 minute
+python -m pytest -q                     # 52 tests, about 1 minute
 ```
 
 The processed grid, trained models, reports and results are bundled, so it runs without internet. To reproduce results from scratch: `scripts/train_spread_model.py`, `scripts/train_ignition_model.py`, `scripts/run_experiments.py`, `scripts/explain_models.py`, `scripts/make_report.py` (full commands in README.md). All randomness is seeded (model seed 42, scenario seeds 0 to 19 and 100 to 129).

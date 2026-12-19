@@ -98,11 +98,67 @@ if f.exists():
         T = json.load(open(ft))
         L.append(f"Alert translations: {len(T['samples'])} samples ({', '.join(sorted(set(x['lang'] for x in T['samples'])))}), "
                  f"accepted {sum(x['source'].startswith('adaption') for x in T['samples'])}; {T['note']}.")
+f = path("results/disruption_summary.json")
+if f.exists():
+    D = json.load(open(f)); dd = D["disruption"]
+    L.append(f"\n## 6. 12th-hour mission THE WIND SHIFT: original vs adapted (SIMULATED, {D['n_scenarios']} paired fires)\n")
+    L.append(f"Disruption at t = {dd['at_step']*10} min: wind reversed (+180 deg), wind x {dd['wind_speed_factor']}, most capable engaged unit "
+             f"fails for good, second ignition >= {dd['min_separation_cells']/10:.1f} km away. {D['definition']}\n")
+    L.append("| Strategy | Extra affected after disruption, original (ha) | adapted (ha) | Paired diff [95% CI] | Better/worse/tie | Wilcoxon p | Protected diff (ha) | Median re-plan (ms) | Median min to first unit on new fire (orig -> adapted) |\n|---|---|---|---|---|---|---|---|---|")
+    for st_ in ("baseline", "dynamic", "resource_optimised"):
+        P = D["paired_adapted_minus_original"][st_]; x = P["additional_affected_after_disruption_ha"]; Sm = D["summary"]; c = D["checks"][st_]
+        L.append(f"| {st_} | {Sm[st_+'|original']['additional_affected_after_disruption_ha']['mean']:.1f} | {Sm[st_+'|adapted']['additional_affected_after_disruption_ha']['mean']:.1f} | "
+                 f"{x['mean_diff']:+.1f} [{x['ci95_mean_diff'][0]:+.1f}, {x['ci95_mean_diff'][1]:+.1f}] | {x['better']}/{x['worse']}/{x['ties']} | {x['wilcoxon_p']:.4f} | "
+                 f"{P['protected_ha']['mean_diff']:+.1f} | {D['replan_ms'][st_]['median']:.0f} | "
+                 f"{c['median_minutes_to_first_unit_on_secondary_original']:.0f} -> {c['median_minutes_to_first_unit_on_secondary_adapted']:.0f} |")
+    L.append("\nFailed unit never reused in any run: " + str(all(D["checks"][k]["failed_unit_never_reused"] for k in D["checks"])) +
+             ". Resource use after the disruption (water, travel, unit-hours, units) per strategy: results/disruption_summary.json.")
+f = path("results/budget_summary.json")
+if f.exists():
+    B = json.load(open(f))
+    L.append(f"\n## 7. Resource efficiency: simple (L1) vs smart (L3) dispatch with EQUAL budgets (SIMULATED, {B['n_scenarios']} paired fires)\n")
+    L.append("| Fleet (crews/engines/helicopter) | Budget (relative cost) | Affected L1 / L3 (ha) | Paired diff affected [95% CI] | Better/worse | p | Protected L1 / L3 (ha) | Water diff (L) | Unit-hours diff |\n|---|---|---|---|---|---|---|---|---|")
+    for k, v in B["equal_budget"].items():
+        P = v["paired_dynamic_minus_baseline"]; mb = v["means"]; a_ = P["affected_ha"]
+        L.append(f"| {k} | {v['budget_cost']:.0f} | {mb['baseline']['affected_ha']:.1f} / {mb['dynamic']['affected_ha']:.1f} | {a_['mean_diff']:+.1f} "
+                 f"[{a_['ci95_mean_diff'][0]:+.1f}, {a_['ci95_mean_diff'][1]:+.1f}] | {a_['better']}/{a_['worse']} | {a_['wilcoxon_p']:.4f} | "
+                 f"{mb['baseline']['protected_ha']:.1f} / {mb['dynamic']['protected_ha']:.1f} | {P['water_l']['mean_diff']:+.0f} | {P['agent_active_h']['mean_diff']:+.2f} |")
+    E = B["equal_protection_target"]; c = E["paired_cost_dynamic_minus_baseline"]
+    L.append(f"\nEqual protection target ({E['target']}): reached by L1 in {E['scenarios_target_reached']['baseline']} and L3 in "
+             f"{E['scenarios_target_reached']['dynamic']} scenarios; where both reach it, L3 needs a cheaper fleet in {c['cheaper']}, a dearer one in "
+             f"{c['dearer']}, the same in {c['same']} (mean cost difference {c['mean']:+.2f} [{c['ci95'][0]:+.2f}, {c['ci95'][1]:+.2f}]; too few "
+             "non-zero differences for a Wilcoxon test). Pareto points (cost vs mean protected ha) are in results/budget_summary.json.")
+fs_ = path("reports/spread_improvement.json"); fi_ = path("reports/ignition_improvement.json")
+if fs_.exists() or fi_.exists():
+    L.append("\n## 8. Model improvement round (selection on validation only; test scored once)\n")
+    L.append("| Model | Candidate | Validation AP | Test AP | Decision |\n|---|---|---|---|---|")
+    if fs_.exists():
+        R_ = json.load(open(fs_))
+        for k, v in R_["candidates"].items():
+            L.append(f"| spread (NDWS) | {k} | {v['eval']['pr_auc_average_precision']:.4f} | {v['test']['pr_auc_average_precision']:.4f} | " if "test" in v else
+                     f"| spread (NDWS) | {k} | {v['eval']['pr_auc_average_precision']:.4f} | not scored | ")
+            L[-1] += ("current" if k == "A_current" else ("selected on validation" if k == R_["selected"] else "")) + " |"
+        L.append(f"\nSpread decision: {R_['decision']}")
+    if fi_.exists():
+        R_ = json.load(open(fi_))
+        L.append("\n| Model | Candidate | Validation AP | Test AP | Decision |\n|---|---|---|---|---|")
+        for k, v in R_["candidates"].items():
+            tst = f"{v['test']['pr_auc_average_precision']:.4f}" if "test" in v else "not scored"
+            L.append(f"| fire activity (FIRMS) | {k} | {v['val']['pr_auc_average_precision']:.4f} | {tst} | " +
+                     ("current" if k == "A_current" else ("selected on validation" if k == R_["selected"] else "")) + " |")
+        L.append(f"\nFire-activity decision: {R_.get('decision', '')}")
+        cur = R_["candidates"]["A_current"]["test"]
+        L.append(f"\nCurrent fire-activity model on test: confusion matrix at the validation threshold {cur['confusion_matrix']}, "
+                 f"plain accuracy {cur['accuracy']:.4f} vs {cur['accuracy_all_negative']:.4f} for always-no-fire, ECE {cur['ece']:.4f}, "
+                 f"month-bootstrap AP 95% CI {[round(x, 3) for x in cur['ap_ci95_month_bootstrap']]}. By subset (AP): " +
+                 "; ".join(f"{k} {v['ap']:.3f} (prevalence {v['prevalence']:.4f})" for k, v in cur["subsets"].items() if v["ap"] is not None) + ".")
+        L.append(f"\nLabel diagnosis: {R_['diagnostics']['label']} {R_['diagnostics']['what_it_represents']}. "
+                 f"{R_['diagnostics']['share_positive_cell_months_with_1_detection']:.0%} of positive cell-months rest on a single detection.")
 f = path("reports/data_quality.json")
 if f.exists():
-    L.append("\n## 6. Grid summary\n\n```json\n" + json.dumps(json.load(open(f))["summary"], indent=1) + "\n```")
+    L.append("\n## 9. Grid summary\n\n```json\n" + json.dumps(json.load(open(f))["summary"], indent=1) + "\n```")
 f = path("reports/test_results.txt")
 if f.exists():
-    L.append("\n## 7. Test suite\n\n```\n" + f.read_text().strip()[-2500:] + "\n```")
+    L.append("\n## 10. Test suite\n\n```\n" + f.read_text().strip()[-2500:] + "\n```")
 path("docs/RESULTS.md").write_text("\n".join(L) + "\n")
 print("\n".join(L))

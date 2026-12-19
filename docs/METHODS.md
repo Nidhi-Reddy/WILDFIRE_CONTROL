@@ -286,3 +286,45 @@ pre-rendered animation.
   8.88 -> 8.99 (+1.2 %), percentile 33 against Adaption's reference set (reports/adaption/adapt.json). The adapted rows are
   in data/processed/adaption/briefing_train_adapted.csv (SIMULATED source incidents; the enhanced text is AI-generated and
   has not been grounding-checked row by row). These scores are Adaption's LLM-judged quality metrics, not a fire-model metric.
+
+## 11. 12th-hour mission THE WIND SHIFT and improvement round
+
+### 11.1 Disruptions (`fireline/disruption.py`)
+One event at one step can reverse the wind (+180°), scale its speed, take one unit out of service for good and start a
+second fire. "auto" choices are deterministic. The failed unit is the most capable unit that is engaged. The second
+fire starts on a burnable cell that is ≥ 15 cells from any burnt cell and ≥ 5 cells from the edge, chosen with seed
+10,000 + scenario seed. The weather list is edited from the current step on, for both the strategy run and its
+counterfactual. Nothing is reset.
+
+### 11.2 Autonomous re-planning (`IncidentSession._detect_change`, `_replan_now`)
+At every step the monitor compares the wind (thresholds as for L4: 30°, 3 m/s), the number of fire fronts and the
+failed units with the previous step. On any change, every available unit is re-planned at once, even under L1/L2,
+which normally plan only for idle units. The re-planning time and the task changes are logged.
+
+### 11.3 Multi-fire coordination (`optimiser.fire_fronts`, `RiskAware._cover_fronts`)
+Fronts are connected components of the burning cells together with their forecast reach, joined within 2 cells. The
+candidate shortlist keeps the best cells of every front. After the Hungarian assignment, each uncovered growing front
+(largest first) receives the agent with the best feasible score for it, but only if that agent's own front keeps at
+least one unit. A forced move bypasses the hysteresis.
+
+### 11.4 Original vs adapted comparison (`run_disruption`, `scripts/run_disruption_experiments.py`)
+The pre-disruption history is run once and cloned for both continuations. Statistics are the same as in §8: a
+bootstrap CI of the mean paired difference, and a two-sided Wilcoxon signed-rank test on the non-zero differences.
+
+### 11.5 Equal-budget experiments (`scripts/run_budget_experiments.py`)
+Six fleets of increasing relative cost (1 to 12). L1 and L3 are run on the same 30 scenarios with the same fleet. The
+equal-protection target is 80 % of what L1 protects with the full fleet; we compare the cheapest fleet that reaches it.
+
+### 11.6 Model improvement round
+- **Spread:** four candidates (current; +10 engineered features; slower learning; no inverse-probability weights),
+  selected on the NDWS eval split. Test was scored once, for the selected candidate and the current model.
+- **Fire activity:** four candidates (current; +8 history features; regularised; class-weighted), selected on 2022–23.
+  Test was scored once.
+- **Adoption rule:** a candidate is adopted only if it gains ≥ 0.005 on validation AND does not lose on test. Neither
+  model was adopted as primary (RESULTS §8).
+
+### 11.7 Configuration fix
+`optimiser.asset_weight` in config was 5.0, but the experiments used the tuned value 0.0, so the dashboard planner
+differed from the evaluated planner. Config now holds 0.0. The vulnerability map keeps its own weight of 5. All
+experiments and the demo incident were re-run after the fix. Smart vs simple dispatch: −26.8 ha (p = 0.013), which
+was −26.5 before the multi-front rule.

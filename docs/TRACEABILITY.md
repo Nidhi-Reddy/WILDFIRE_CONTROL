@@ -43,3 +43,29 @@ Test names refer to `tests/test_core.py` (core), `tests/test_final.py` (final) a
 
 Not in the PDF and labelled as team additions: the Hour-12 surprise-dataset workflow, evacuation alerts (simulated),
 the FIRMS region beyond the AOI, unit cost weights.
+
+## 12th-hour mission "THE WIND SHIFT" (organiser PDF, 2 pages)
+
+Full row-by-row table: [WIND_SHIFT.md](WIND_SHIFT.md). Tests: `tests/test_wind_shift.py` (7 tests).
+
+| ID | PDF item | Implementation | Status |
+|---|---|---|---|
+| 12H-1 | Wind reversal + stronger wind, unit failure, secondary ignition | `fireline/disruption.py` (`Disruption`, `apply_disruption`) | Done |
+| 12H-2 | Dynamic simulation adaptation with state preserved, no restart | `IncidentSession.disrupt()` | Done |
+| 12H-3 | Predictive reassessment (propagation, vulnerable regions, risk) | new ensemble forecast + alerts before/after; ignition-proxy map is monthly (not wind-dependent) | Done (see note) |
+| 12H-4 | Autonomous reallocation within movement/capacity/cooldown | autonomous monitor + `_replan_now`; all tasks through `AgentManager.assign` | Done |
+| 12H-5 | Multi-fire management | `optimiser.fire_fronts` + coverage rule | Done |
+| 12H-6 | Dynamic strategy optimisation | L3 per-step re-plan; L4 fleet re-evaluation on wind change | Done |
+| 12H-7 | Real-time visualisation | wind arrow, new-ignition star, failed-unit X, contours, alert zones, routes | Done |
+| 12H-8 | Original vs adapted under identical disruption | `run_disruption` + `scripts/run_disruption_experiments.py` (30 paired fires) | Done |
+| 12H-C | Constraints: no restart, no restoring burned area, consumption preserved, failed units not reused, no extra resources, no teleporting | tests in `tests/test_wind_shift.py` | Done |
+
+## Improvement round (team prompt, 19 Dec 2026 evening)
+
+| Item | Result | Status |
+|---|---|---|
+| Diagnose models (prevalence, confusion matrix, PR curve, calibration, subsets, leakage) | reports/ignition_improvement.json, reports/explain_*.json, RESULTS §8 | Done (NDWS mirror has no coordinates/dates: no geographic or temporal subsets for the spread model) |
+| Improve spread model | +0.009 validation AP, +0.001 test AP: not reliable; current model kept, v2 saved | Done, no adoption |
+| Improve fire-activity model | validation gain (0.086 → 0.124) did not hold on test (0.057 → 0.043); current model kept | Done, no adoption |
+| Equal-budget and equal-target dispatch experiments, Pareto | `scripts/run_budget_experiments.py`, RESULTS §7 | Done |
+| Config consistency | planner `asset_weight` set to the tuned value 0.0 (dashboard used 5.0 before) | Fixed |

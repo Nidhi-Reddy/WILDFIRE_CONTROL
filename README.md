@@ -24,6 +24,7 @@ Nilgiris, real Copernicus DEM + ESA WorldCover). It integrates:
 - **Hazard-aware routing**: routes avoid cells the fire is predicted to reach within 30 min and re-route when the fire blocks them.
 - **Adaption AI** (organiser requirement): grounded AI briefings, Tamil/Kannada/Malayalam alert text, briefing dataset adapted and evaluated on Adaption, offline fallback.
 
+**12th-hour mission THE WIND SHIFT** (wind reversal, unit failure, second fire, autonomous re-planning, original vs adapted): [docs/WIND_SHIFT.md](docs/WIND_SHIFT.md).
 Complete documentation (models, all metrics incl. accuracy, data, simulator, results, Adaption): [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md).
 Results with every number taken from saved outputs: [docs/RESULTS.md](docs/RESULTS.md).
 How to evaluate in 5 minutes: [docs/EVALUATOR_GUIDE.md](docs/EVALUATOR_GUIDE.md).
@@ -65,6 +66,16 @@ ignition maps, reports and experiment results, so the dashboard and the tests ru
 
 Without these keys everything runs offline; Adaption features fall back to labelled templates.
 Streamlit usage statistics are disabled in `.streamlit/config.toml`.
+
+## 12th-hour mission: THE WIND SHIFT
+
+In the dashboard: Command centre → **⚡ 12th-hour mission** → **Trigger disruption NOW** (no restart). Batch evaluation:
+
+```powershell
+python scripts\run_disruption_experiments.py   # 30 paired fires, original vs adapted (about 3 min)
+python scripts\run_budget_experiments.py       # equal-budget simple vs smart dispatch (about 2 min)
+python scripts\make_report.py                  # refresh docs\RESULTS.md
+```
 
 ## Adaption AI (organiser requirement)
 
