@@ -1,30 +1,54 @@
 # Evaluator guide (5 minutes)
 
 **What Fireline does.** It simulates a wildfire on real terrain near Ooty (64 × 64 cells of 100 m, 10-minute steps),
-predicts risk, and dispatches a limited fleet (3 crews, 2 engines, 1 helicopter by default) under movement,
-capacity and cooldown constraints. It compares a nearest-unit baseline with risk-aware and dynamically replanned
-strategies on the *same* incident, and reports measured results.
+forecasts where it goes next, and dispatches a limited fleet (3 crews, 2 engines, 1 helicopter by default) under
+movement, capacity and cooldown constraints. It measures how much area each strategy protects against the same fire
+left alone, and how many resources that costs.
 
-**Demo story (dashboard → "Incident (live)")**
-1. Sidebar shows the incident: ignition cell, wind 8 m/s, 25 °C, 21 % RH, a 90° wind shift at step 15, the fleet.
-2. "Risk & terrain": simulated burn probability and vulnerability for the current weather, real elevation/slope, fuel map.
-3. Press ▶ Start: the fire spreads; units deploy after the 60-minute dispatch delay; solid lines are current assignments.
-4. At step 15 the wind shifts; the fire turns; L3 replans every step and reassigns units (decision table, `reassigned = true`).
-5. "Baseline vs optimised": same incident under all strategies side by side, metrics and fire-size curves. In the default
-   incident L2 burns least and L3 burns more than the baseline: a single incident is not proof either way, which is why
-   the Experiments tab exists.
-6. "Experiments": 30 paired scenarios, box plots and Wilcoxon tests. "Predictive models": real NDWS test metrics.
+**Questions the command centre answers**
+| Question | Where |
+|---|---|
+| Where will the fire spread next? | forecast contours on the map (+10…240 min), "Fire is moving …" recommendation |
+| How much area without intervention? | KPI "Predicted affected +120 min" (P10–P90) and the projection table "without suppression" |
+| How much can be protected? | KPI "Protected vs no suppression" (matched counterfactual), green cells on the map, projection table |
+| How many resources are needed? Can we protect more with fewer? | "Run fleet optimisation": minimum fleet, Pareto front, efficiency curve |
+| Which locations first? | priority zones, unit assignments with their reasons |
+| What if wind/weather changes? | "Change the weather NOW" → forecast, zones, fleet and tasks are recomputed |
+| Who must be warned? | simulated settlement alerts (EVACUATE / WARNING / WATCH, CAP format, nothing sent) |
 
-**Where each PDF requirement lives**: [TRACEABILITY.md](TRACEABILITY.md). **How it works**: [METHODS.md](METHODS.md).
-**Numbers**: [RESULTS.md](RESULTS.md). **What it cannot do**: [LIMITATIONS.md](LIMITATIONS.md).
+**Demo story (about 3 minutes)**
+1. Command centre: press **+1 h**. Units dispatch after the 60-min detection/dispatch delay; KPI cards, forecast
+   contours, recommendations and alerts update from the live simulation.
+2. Press **+1 h** again, then open "Change the weather NOW", swing the wind to e.g. 170° and apply. The forecast
+   contours turn, recommendations say the plan was re-evaluated, and the counterfactual gets the same weather.
+3. Press **Run fleet optimisation now**: every subset of the fleet is simulated 3 h ahead; the star is the cheapest
+   fleet that keeps ≥ 90 % of the best protection; "what-if +1 unit" points show whether more units would help.
+4. Risk & ignition: the FIRMS-trained fire-activity map for the chosen month (March is the fire season peak)
+   weights the Monte Carlo ignitions of the burn-probability map.
+5. Strategy comparison → run: all five strategies on the same incident. In this particular default incident the
+   L1 baseline happens to do best; single incidents can go either way, which is why the Experiments tab exists.
+6. Experiments: 30 paired scenarios with confidence intervals, paired tests and a by-condition breakdown.
 
-**Honest reading of the results**
-- Spread model (real data): LightGBM PR-AUC 0.249 on the NDWS test split vs persistence 0.107 and logistic regression 0.224.
-  For context, the dataset paper reports 0.284 for a convolutional autoencoder and 0.225 for random forest.
-- Strategies (simulated): the risk-aware strategies reduce burned area versus the baseline (mean −29 to −32 ha over 30
-  scenarios, 10 wins / 5 losses / 15 ties, p ≈ 0.03–0.05) but use **more** water, fireline and travel. Most small
-  fires are caught by every strategy (ties); gains appear when fires escape initial attack. Containment time does not
-  differ significantly. These are outcomes inside our model, not validated real-world effectiveness.
+**Honest reading of the results** (all numbers from [RESULTS.md](RESULTS.md))
+- Spread model (real NDWS test data, 1 km next day): LightGBM PR-AUC 0.249 vs persistence 0.107 and logistic
+  regression 0.224 (paper: 0.284 for a convolutional autoencoder, 0.225 random forest).
+- Fire-activity model (real FIRMS VIIRS data, 2024–2026 test years, never used in training or tuning): LightGBM
+  PR-AUC 0.057 vs climatology 0.046 and logistic regression 0.052, ROC-AUC 0.896, base rate 0.33 % of cell-months.
+  That is about 17× better than chance but a modest gain over climatology: fire activity here is driven mostly by
+  season and past fire history. It is an activity proxy, not verified ignition points.
+- Strategies (simulated, 30 scenarios, areas at 480 min): no suppression 372 ha mean affected. L1 baseline 163 ha,
+  L2 131 ha, L3 132 ha (L3 vs L1 −31 ha, better in 12, worse in 2, Wilcoxon p = 0.024). L2/L3 use slightly more
+  units and water.
+- L4 resource-optimised: 150 ha affected using 1.9 units on average vs 3.7 for L3 (−1.8 units, better in 27 of 30,
+  p < 0.001), −3.4 unit-hours, −14 km travel, −1.4 kL water, about twice the protected area per cost unit. The price
+  is +18.5 ha more affected than L3 (p = 0.009). It answers "cheapest fleet that keeps most of the benefit", not
+  "least damage".
+- Most fires are caught by every strategy (median affected 6 ha); differences come from the fires that escape
+  initial attack. These are outcomes inside our model, not validated real-world effectiveness.
 
-**Data types** are labelled throughout: observed (DEM, WorldCover, NDWS), derived (slope, moisture), estimated (fuel
-properties), synthetic (scenario weather and ignitions), simulated (fire, agents, risk).
+**Data types** are labelled throughout: observed (DEM, WorldCover, NDWS, FIRMS), derived (slope, moisture, features),
+estimated (fuel properties, unit capabilities, unit costs), synthetic (scenario weather and ignitions), simulated
+(fire, agents, forecast, protected area, alerts).
+
+Where each PDF requirement lives: [TRACEABILITY.md](TRACEABILITY.md) · how it works: [METHODS.md](METHODS.md) ·
+what it cannot do: [LIMITATIONS.md](LIMITATIONS.md) · surprise dataset: [HOUR12.md](HOUR12.md).

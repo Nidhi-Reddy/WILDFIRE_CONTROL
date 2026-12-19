@@ -5,48 +5,83 @@ OOTY HACKS 2026 · Mission 01. A working, offline wildfire decision-support plat
 Nilgiris, real Copernicus DEM + ESA WorldCover). It integrates:
 
 - **Data pipeline**: `DatasetAdapter` (inspect → validate → quality → map → reproject/clip/resample → provenance).
-- **Predictive AI**: next-day spread model (LightGBM, trained and tested on the real NDWS dataset);
-  fire-activity (ignition proxy) model from FIRMS (script ready); simulated burn-probability risk and vulnerability.
+- **Predictive AI** (three separate components):
+  1. physics **ensemble forecast** of this incident at +10/30/60/120/240 min with P10–P90 and confidence;
+  2. **next-day spread model** (LightGBM, trained and tested on the real NDWS dataset, 1 km);
+  3. **fire-activity (ignition proxy) model** trained on 13 years of NASA FIRMS VIIRS detections around the Nilgiris,
+     whose monthly maps drive the ignition sampling of the risk map (uniform fallback if absent).
 - **Physics-based simulation**: Rothermel-structured cellular automaton (terrain, slope, fuel, moisture, wind, weather).
 - **Multi-agent coordination**: crews, engines, helicopter with movement, capacity and cooldown constraints.
-- **Resource optimisation**: L1 baseline, L2 risk-aware Hungarian assignment, L3 dynamic replanning.
-- **Interactive dashboard**: Streamlit + Plotly, driven by the actual simulation runs.
-- **Evaluation**: 30 paired scenarios, identical initial conditions, Wilcoxon tests.
+- **Resource optimisation**: L1 baseline, L2 risk-aware Hungarian assignment, L3 dynamic replanning, and
+  **L4 resource-optimised**: the cheapest fleet that keeps ≥ 90 % of the achievable protected area (look-ahead sweep,
+  Pareto front, efficiency curve, "one more unit" what-ifs, re-evaluated when the wind changes).
+- **Area accounting**: burned / burning / affected / treated, and **protected area against a matched no-suppression
+  counterfactual** (same ignition, weather and duration, stepped in lockstep).
+- **Command-centre dashboard**: live stepping (no playback), change the weather mid-incident, KPI cards, forecast
+  contours, protected cells, explainable recommendations, simulated CAP-format evacuation alerts.
+- **Evaluation**: 30 paired scenarios × 5 strategies, bootstrap CIs, Wilcoxon tests, breakdown by condition.
 
 Results with every number taken from saved outputs: [docs/RESULTS.md](docs/RESULTS.md).
 How to evaluate in 5 minutes: [docs/EVALUATOR_GUIDE.md](docs/EVALUATOR_GUIDE.md).
+Requirement-by-requirement status: [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
-## Quick start (offline, ~2 minutes)
+## Quick start on Windows (PowerShell), offline after install
 
-```bash
-# Python 3.11-3.13
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
+```powershell
+# Python 3.11-3.13 from python.org (tick "Add python.exe to PATH")
+cd fireline
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-streamlit run app/streamlit_app.py                        # opens http://localhost:8501
+streamlit run app\streamlit_app.py      # opens http://localhost:8501
+python -m pytest -q                     # full test suite (about 1 minute)
 ```
 
-The repository already contains the processed grid (`data/processed/`), trained models (`models/`), reports and
-experiment results, so the dashboard and tests run **without internet**.
-
-## Reproduce everything from raw data
+## Quick start on Linux / macOS
 
 ```bash
-pytest -q                                                 # 11 tests: grid, physics properties, agents, containment, app
-python scripts/build_grid.py                              # raw DEM + WorldCover -> data/processed/grid.npz (+ provenance, quality report)
-python scripts/build_grid.py --lon 76.70 --lat 11.45      # any other AOI (needs DEM/WorldCover tiles covering it)
-python scripts/run_experiments.py                         # tuning seeds, then 30 paired evaluation scenarios -> results/
-python scripts/train_spread_model.py --ndws <folder>      # NDWS train/eval/test .zarr folders -> models/, reports/
-python scripts/make_report.py                             # regenerates docs/RESULTS.md from saved outputs
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py
+python -m pytest -q
+```
+
+The repository already contains the processed grid (`data/processed/`), trained models (`models/`), the monthly
+ignition maps, reports and experiment results, so the dashboard and the tests run **without internet**.
+
+## Environment variables
+
+| Variable | Needed for | How to set |
+|---|---|---|
+| `FIRMS_MAP_KEY` | only `scripts/fetch_firms.py` (downloading FIRMS again). Free key: https://firms.modaps.eosdis.nasa.gov/api/map_key/ | PowerShell: `$env:FIRMS_MAP_KEY = "<your key>"` · bash: `export FIRMS_MAP_KEY=<your key>` · or a file `.env` in the repo root containing `FIRMS_MAP_KEY=<your key>` (git-ignored). The key is never written to code, logs or outputs. |
+
+Nothing else is required. Streamlit usage statistics are disabled in `.streamlit/config.toml`.
+
+## Reproduce everything from raw data (PowerShell; bash is the same with `/`)
+
+```powershell
+python scripts\build_grid.py                                   # raw DEM + WorldCover -> data\processed\grid.npz
+python scripts\build_grid.py --lon 76.70 --lat 11.45           # any other AOI (needs DEM/WorldCover covering it)
+python scripts\train_spread_model.py --ndws <folder>           # NDWS train/eval/test .zarr -> models\, reports\
+$env:FIRMS_MAP_KEY = "<your key>"
+python scripts\fetch_firms.py --bbox 76,11,77,12 --start 2013-01-01 --end 2026-09-30   # ~1000 requests, resumable
+python scripts\build_regional_features.py --dem <Copernicus_DSM_COG_10_N11_00_E076_00_DEM.tif>
+python scripts\train_ignition_model.py                         # -> models\ignition_*, data\processed\ignition_prob.npz
+python scripts\run_experiments.py                              # tuning seeds, then 30 paired scenarios x 5 strategies
+python scripts\demo_incident.py                                # dashboard default incident -> reports\demo_incident.json
+python -m pytest -q | Tee-Object reports\test_results.txt
+python scripts\make_report.py                                  # regenerates docs\RESULTS.md from saved outputs
 ```
 
 Raw data sources (download once, then everything is offline):
 
 | Data | Get it | Put it in |
 |---|---|---|
-| Copernicus DEM GLO-30 tile | `https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E076_00_DEM/Copernicus_DSM_COG_10_N11_00_E076_00_DEM.tif` | `data/raw/dem/` |
-| ESA WorldCover 2021 v200 tile | `https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N09E075_Map.tif` (a clip is bundled) | `data/raw/worldcover/` |
-| NDWS (spread training) | Kaggle `fantineh/next-day-wildfire-spread` or Hugging Face `TheRootOf3/next-day-wildfire-spread` | any folder, unzip to `train.zarr`, `eval.zarr`, `test.zarr` |
-| FIRMS VIIRS (optional) | free MAP_KEY, then `python scripts/fetch_firms.py --key KEY` | `data/raw/firms/` |
+| Copernicus DEM GLO-30 tile | `https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E076_00_DEM/Copernicus_DSM_COG_10_N11_00_E076_00_DEM.tif` | `data/raw/dem/` (AOI clip bundled) |
+| ESA WorldCover 2021 v200 tile | `https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N09E075_Map.tif` | `data/raw/worldcover/` (AOI clip bundled; the regional builder reads the tile over HTTP) |
+| NDWS (spread training) | Kaggle `fantineh/next-day-wildfire-spread` or Hugging Face `TheRootOf3/next-day-wildfire-spread` | any folder with `train.zarr`, `eval.zarr`, `test.zarr` |
+| FIRMS VIIRS S-NPP SP | `scripts/fetch_firms.py` with `FIRMS_MAP_KEY` | `data/raw/firms/` (merged CSV bundled; request cache git-ignored) |
 
 ## Organiser data and the Hour-12 dataset
 
@@ -67,9 +102,15 @@ fireline/data/             adapters.py (DatasetAdapter), build.py (grid + proven
 fireline/features.py       slope/aspect (Horn), fuels from land cover, Simard EMC, Rothermel moisture damping
 fireline/sim/engine.py     Simulator + SimState (single source of truth for the fire)
 fireline/agents.py         Agent, TravelModel (Dijkstra/Tobler), AgentManager (validation + execution)
-fireline/optimiser.py      L1 baseline, L2 risk-aware, L3 dynamic
+fireline/optimiser.py      L1 baseline, L2 risk-aware, L3 dynamic, L4 resource-optimised + fleet sweep / Pareto
+fireline/forecast.py       ensemble forecast 10-240 min (physics, distinct from the NDWS model)
+fireline/accounting.py     burned / burning / treated / protected area rules (1 cell = 1 ha)
+fireline/live.py           IncidentSession: live stepping + lockstep counterfactual for the dashboard
+fireline/recommend.py      evidence-backed recommendations
+fireline/alerts.py         simulated CAP-format settlement alerts (nothing is sent)
+fireline/models/ignition.py  loads the monthly fire-activity maps (None -> uniform fallback)
 fireline/scenario.py       Scenario (everything shared by paired runs)
-fireline/runner.py         run_scenario() -> RunResult (the one results format), containment definitions
+fireline/runner.py         advance() one closed-loop step; run_scenario() -> RunResult (+ counterfactual), containment
 fireline/vulnerability.py  Monte Carlo burn probability and vulnerability
 fireline/models/           spread_ml.py (features + metrics for the NDWS model)
 app/streamlit_app.py       dashboard (display only)
@@ -80,5 +121,7 @@ docs/                      METHODS, RESULTS, EVALUATOR_GUIDE, DATASETS, LIMITATI
 ## Licences and credits
 Copernicus DEM: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. ESA WorldCover 2021 v200
-(Zanaga et al. 2022, CC BY 4.0). Next Day Wildfire Spread (Huot et al. 2022, CC BY 4.0). Full register:
+(Zanaga et al. 2022, CC BY 4.0). Next Day Wildfire Spread (Huot et al. 2022, CC BY 4.0). We acknowledge the use of
+data from NASA's Fire Information for Resource Management System (FIRMS), part of NASA's ESDIS (VIIRS 375 m:
+Schroeder et al. 2014). Full register:
 [docs/DATASETS.md](docs/DATASETS.md).

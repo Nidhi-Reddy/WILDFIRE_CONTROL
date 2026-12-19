@@ -55,7 +55,7 @@ agents:
   # Capability limits follow the widely used fire-suppression interpretation of fireline intensity
   # (hand tools < ~350 kW/m, engines < ~1700 kW/m, aircraft above). Values are ESTIMATED inputs, not validated.
   crew:       {count: 3, speed: tobler, max_kw_m: 350,  line_min_per_cell: 20, cells_before_rest: 6, rest_min: 30}
-  engine:     {count: 2, speed_kmh: 20, max_slope_deg: 15, max_kw_m: 1700, water_l: 2000, water_per_cell_l: 500, refill_min: 30}
+  engine:     {count: 2, speed_kmh: 20, max_slope_deg: 15, max_kw_m: 1700, water_l: 2000, water_per_cell_l: 500, refill_min: 30, forest_speed_kmh: 5}
   helicopter: {count: 1, speed_kmh: 150, max_kw_m: 4000, water_l: 1000, drop_cells: 9, turnaround_min: 20, wet_duration_min: 60}
 
 optimiser:
@@ -63,6 +63,22 @@ optimiser:
   asset_weight: 5.0              # ha-equivalents per exposed built-up cell (tuned on tuning seeds only)
   safety_margin_min: 10
   reassign_gain: 1.2             # L3 switches target only if the new score is 20% better
+
+  # Level 4 resource-efficient strategy (docs/METHODS.md). Unit costs are RELATIVE planning weights chosen by the team
+  # (ESTIMATED, not real budgets): roughly crew-hour : engine-hour : helicopter-hour operating cost ordering.
+  unit_cost: {crew: 1.0, engine: 2.0, helicopter: 5.0}
+  l4_target_fraction: 0.9        # smallest fleet that achieves >= 90% of the full fleet's look-ahead protected area
+  l4_lookahead_steps: 18         # 3 h look-ahead rollouts (weather held at the CURRENT forecast: no future leakage)
+  l4_rewind_deg: 30              # re-evaluate the fleet when wind direction changes by >= 30 deg
+  l4_rewind_ms: 3.0              # ... or wind speed by >= 3 m/s
+
+forecast:
+  horizons_min: [10, 30, 60, 120, 240]
+  members: 24                    # ensemble size
+  wind_speed_sd: 0.2             # log-normal multiplicative perturbation (sd of log)
+  wind_dir_sd_deg: 15
+  rh_sd_pct: 4
+  r0_sd: 0.25                    # log-normal multiplier on fuel base spread rate (parameter uncertainty)
 
 containment:
   quiet_steps: 3                 # spread contained = no new ignitions for 3 consecutive steps (30 min)

@@ -1,327 +1,1565 @@
 {
   "n_scenarios": 30,
+  "eval_seeds": [
+    100,
+    130
+  ],
   "asset_weight": 0.0,
   "tuning": [
     {
       "asset_weight": 0.0,
-      "mean_burned_ha": 206.6,
-      "mean_exposed_built": 2.9
+      "mean_affected_ha": 128.5,
+      "mean_exposed_built": 1.7
     },
     {
       "asset_weight": 2.0,
-      "mean_burned_ha": 219.8,
-      "mean_exposed_built": 2.0
+      "mean_affected_ha": 135.4,
+      "mean_exposed_built": 1.2
     },
     {
       "asset_weight": 5.0,
-      "mean_burned_ha": 219.9,
-      "mean_exposed_built": 2.0
+      "mean_affected_ha": 135.2,
+      "mean_exposed_built": 1.0
     },
     {
       "asset_weight": 15.0,
-      "mean_burned_ha": 219.9,
-      "mean_exposed_built": 2.0
+      "mean_affected_ha": 130.3,
+      "mean_exposed_built": 0.9
     }
   ],
+  "horizon_min": 480.0,
   "strategies": {
     "no_suppression": {
-      "burned_ha": {
+      "affected_ha": {
         "median": 296.5,
         "q25": 139.25,
         "q75": 597.0,
-        "mean": 372.06666666666666
+        "mean": 372.06666666666666,
+        "ci95_mean": [
+          280.665,
+          470.7816666666666
+        ]
+      },
+      "burned_ha": {
+        "median": 92.5,
+        "q25": 46.5,
+        "q75": 223.0,
+        "mean": 144.23333333333332,
+        "ci95_mean": [
+          102.09833333333333,
+          191.81583333333325
+        ]
+      },
+      "protected_ha": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
       },
       "containment_time_min_censored": {
         "median": 480.0,
         "q25": 480.0,
         "q75": 480.0,
-        "mean": 480.0
+        "mean": 480.0,
+        "ci95_mean": [
+          480.0,
+          480.0
+        ]
       },
       "exposed_built_cells": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 2.0,
-        "mean": 1.9666666666666666
+        "mean": 1.9666666666666666,
+        "ci95_mean": [
+          0.9,
+          3.3666666666666667
+        ]
       },
       "water_l": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 0.0
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
       },
       "fireline_m": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 0.0
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
       },
       "agent_active_h": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 0.0
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
       },
       "travel_km": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 0.0
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
+      },
+      "units_deployed": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
+      },
+      "resource_cost": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
+      },
+      "protected_per_cost": {
+        "median": NaN,
+        "q25": NaN,
+        "q75": NaN,
+        "mean": NaN,
+        "ci95_mean": [
+          NaN,
+          NaN
+        ]
+      },
+      "treated_ha": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
       },
       "contained_fraction": 0.0
     },
     "baseline": {
+      "affected_ha": {
+        "median": 6.5,
+        "q25": 4.0,
+        "q75": 220.25,
+        "mean": 162.53333333333333,
+        "ci95_mean": [
+          76.06666666666666,
+          259.6116666666666
+        ]
+      },
       "burned_ha": {
         "median": 6.5,
         "q25": 4.0,
-        "q75": 289.25,
-        "mean": 203.3
+        "q75": 137.75,
+        "mean": 83.06666666666666,
+        "ci95_mean": [
+          42.197500000000005,
+          129.56833333333333
+        ]
+      },
+      "protected_ha": {
+        "median": 157.5,
+        "q25": 109.75,
+        "q75": 249.75,
+        "mean": 200.0,
+        "ci95_mean": [
+          158.08166666666665,
+          248.63583333333332
+        ]
       },
       "containment_time_min_censored": {
-        "median": 95.0,
+        "median": 90.0,
         "q25": 60.0,
-        "q75": 480.0,
-        "mean": 241.66666666666666
+        "q75": 452.5,
+        "mean": 204.66666666666666,
+        "ci95_mean": [
+          139.99166666666667,
+          271.0
+        ]
       },
       "exposed_built_cells": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 1.2
+        "mean": 0.9,
+        "ci95_mean": [
+          0.16666666666666666,
+          1.834166666666662
+        ]
       },
       "water_l": {
         "median": 2000.0,
         "q25": 1000.0,
-        "q75": 11000.0,
-        "mean": 5566.666666666667
+        "q75": 19000.0,
+        "mean": 8050.0,
+        "ci95_mean": [
+          4966.666666666667,
+          11100.0
+        ]
       },
       "fireline_m": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 0.0
+        "mean": 0.0,
+        "ci95_mean": [
+          0.0,
+          0.0
+        ]
       },
       "agent_active_h": {
-        "median": 0.3333333333333333,
-        "q25": 0.16666666666666666,
-        "q75": 1.8333333333333333,
-        "mean": 0.9277777777777776
+        "median": 1.1666666666666667,
+        "q25": 0.8333333333333334,
+        "q75": 9.916666666666666,
+        "mean": 5.3388888888888895,
+        "ci95_mean": [
+          3.183194444444444,
+          7.650277777777777
+        ]
       },
       "travel_km": {
-        "median": 13.916399231498875,
-        "q25": 8.677354871274815,
-        "q75": 47.33341055087381,
-        "mean": 28.85959927075555
+        "median": 16.10983596103776,
+        "q25": 13.009402746552851,
+        "q75": 97.31961446196468,
+        "mean": 49.8506350204788,
+        "ci95_mean": [
+          32.736687211875,
+          67.95840801910943
+        ]
       },
-      "contained_fraction": 0.6
+      "units_deployed": {
+        "median": 3.0,
+        "q25": 3.0,
+        "q75": 3.0,
+        "mean": 3.2666666666666666,
+        "ci95_mean": [
+          2.8,
+          3.8
+        ]
+      },
+      "resource_cost": {
+        "median": 9.0,
+        "q25": 9.0,
+        "q75": 9.0,
+        "mean": 8.966666666666667,
+        "ci95_mean": [
+          8.333333333333334,
+          9.6
+        ]
+      },
+      "protected_per_cost": {
+        "median": 15.555555555555555,
+        "q25": 12.458333333333334,
+        "q75": 26.404761904761905,
+        "mean": 24.45670274170274,
+        "ci95_mean": [
+          18.102806517556516,
+          32.2403317099567
+        ]
+      },
+      "treated_ha": {
+        "median": 8.5,
+        "q25": 5.0,
+        "q75": 20.75,
+        "mean": 12.1,
+        "ci95_mean": [
+          9.166666666666666,
+          15.166666666666666
+        ]
+      },
+      "contained_fraction": 0.7333333333333333
     },
     "risk_aware": {
+      "affected_ha": {
+        "median": 5.5,
+        "q25": 4.0,
+        "q75": 162.5,
+        "mean": 131.16666666666666,
+        "ci95_mean": [
+          59.93333333333333,
+          215.98666666666657
+        ]
+      },
       "burned_ha": {
-        "median": 7.0,
-        "q25": 4.25,
-        "q75": 282.5,
-        "mean": 174.0
+        "median": 5.5,
+        "q25": 4.0,
+        "q75": 107.75,
+        "mean": 69.03333333333333,
+        "ci95_mean": [
+          34.46416666666667,
+          109.16833333333332
+        ]
+      },
+      "protected_ha": {
+        "median": 199.0,
+        "q25": 117.5,
+        "q75": 318.0,
+        "mean": 227.56666666666666,
+        "ci95_mean": [
+          183.63083333333333,
+          270.9099999999999
+        ]
       },
       "containment_time_min_censored": {
-        "median": 130.0,
+        "median": 85.0,
         "q25": 60.0,
-        "q75": 480.0,
-        "mean": 231.33333333333334
+        "q75": 447.5,
+        "mean": 198.66666666666666,
+        "ci95_mean": [
+          138.33333333333334,
+          263.3416666666666
+        ]
       },
       "exposed_built_cells": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 0.9333333333333333
+        "mean": 0.7,
+        "ci95_mean": [
+          0.16666666666666666,
+          1.3666666666666667
+        ]
       },
       "water_l": {
-        "median": 3000.0,
-        "q25": 1250.0,
-        "q75": 11000.0,
-        "mean": 5950.0
+        "median": 3750.0,
+        "q25": 1500.0,
+        "q75": 18875.0,
+        "mean": 8566.666666666666,
+        "ci95_mean": [
+          5666.666666666667,
+          11567.08333333333
+        ]
       },
       "fireline_m": {
         "median": 0.0,
         "q25": 0.0,
-        "q75": 0.0,
-        "mean": 123.33333333333333
+        "q75": 150.0,
+        "mean": 143.33333333333334,
+        "ci95_mean": [
+          53.333333333333336,
+          256.6666666666667
+        ]
       },
       "agent_active_h": {
-        "median": 0.5,
-        "q25": 0.20833333333333331,
-        "q75": 3.0,
-        "mean": 1.9777777777777779
+        "median": 2.0,
+        "q25": 1.0416666666666667,
+        "q75": 11.666666666666666,
+        "mean": 6.544444444444443,
+        "ci95_mean": [
+          4.038611111111111,
+          9.378194444444441
+        ]
       },
       "travel_km": {
-        "median": 15.592306185152895,
-        "q25": 10.020735271015283,
-        "q75": 53.99043638241921,
-        "mean": 33.019197516893406
+        "median": 20.962414196493043,
+        "q25": 14.53080395638525,
+        "q75": 99.30431633363506,
+        "mean": 51.65027401551533,
+        "ci95_mean": [
+          36.164521947123205,
+          68.79380842514473
+        ]
       },
-      "contained_fraction": 0.6666666666666666
+      "units_deployed": {
+        "median": 3.0,
+        "q25": 3.0,
+        "q75": 5.0,
+        "mean": 3.7,
+        "ci95_mean": [
+          3.2333333333333334,
+          4.2
+        ]
+      },
+      "resource_cost": {
+        "median": 9.0,
+        "q25": 9.0,
+        "q75": 11.0,
+        "mean": 9.6,
+        "ci95_mean": [
+          9.033333333333333,
+          10.133333333333333
+        ]
+      },
+      "protected_per_cost": {
+        "median": 20.944444444444443,
+        "q25": 13.13888888888889,
+        "q75": 32.048611111111114,
+        "mean": 23.846608946608946,
+        "ci95_mean": [
+          19.059328403078396,
+          28.726619468494466
+        ]
+      },
+      "treated_ha": {
+        "median": 12.5,
+        "q25": 6.0,
+        "q75": 52.5,
+        "mean": 25.266666666666666,
+        "ci95_mean": [
+          17.333333333333332,
+          34.30083333333332
+        ]
+      },
+      "contained_fraction": 0.7333333333333333
     },
     "dynamic": {
+      "affected_ha": {
+        "median": 6.0,
+        "q25": 4.0,
+        "q75": 175.25,
+        "mean": 131.76666666666668,
+        "ci95_mean": [
+          61.13333333333333,
+          214.90666666666664
+        ]
+      },
       "burned_ha": {
-        "median": 7.0,
-        "q25": 4.25,
-        "q75": 289.75,
-        "mean": 171.43333333333334
+        "median": 6.0,
+        "q25": 4.0,
+        "q75": 106.0,
+        "mean": 68.73333333333333,
+        "ci95_mean": [
+          34.095,
+          110.20083333333334
+        ]
+      },
+      "protected_ha": {
+        "median": 219.0,
+        "q25": 118.5,
+        "q75": 296.25,
+        "mean": 226.3,
+        "ci95_mean": [
+          186.89916666666667,
+          265.50166666666667
+        ]
       },
       "containment_time_min_censored": {
-        "median": 130.0,
+        "median": 90.0,
         "q25": 60.0,
-        "q75": 480.0,
-        "mean": 232.66666666666666
+        "q75": 427.5,
+        "mean": 190.66666666666666,
+        "ci95_mean": [
+          131.32500000000002,
+          257.00833333333327
+        ]
       },
       "exposed_built_cells": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 0.9666666666666667
+        "mean": 0.6333333333333333,
+        "ci95_mean": [
+          0.2,
+          1.1666666666666667
+        ]
+      },
+      "water_l": {
+        "median": 3250.0,
+        "q25": 1625.0,
+        "q75": 18125.0,
+        "mean": 8183.333333333333,
+        "ci95_mean": [
+          5398.75,
+          11233.749999999998
+        ]
+      },
+      "fireline_m": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 75.0,
+        "mean": 143.33333333333334,
+        "ci95_mean": [
+          50.0,
+          263.3333333333333
+        ]
+      },
+      "agent_active_h": {
+        "median": 1.6666666666666665,
+        "q25": 1.0416666666666667,
+        "q75": 11.25,
+        "mean": 6.522222222222223,
+        "ci95_mean": [
+          3.9386111111111113,
+          9.544999999999996
+        ]
+      },
+      "travel_km": {
+        "median": 21.103835552730352,
+        "q25": 15.017424546116759,
+        "q75": 89.54684175599283,
+        "mean": 52.329118640839674,
+        "ci95_mean": [
+          36.23724897255003,
+          70.7256017282085
+        ]
+      },
+      "units_deployed": {
+        "median": 3.0,
+        "q25": 3.0,
+        "q75": 4.75,
+        "mean": 3.7,
+        "ci95_mean": [
+          3.2333333333333334,
+          4.2
+        ]
+      },
+      "resource_cost": {
+        "median": 9.0,
+        "q25": 9.0,
+        "q75": 10.75,
+        "mean": 9.6,
+        "ci95_mean": [
+          9.033333333333333,
+          10.166666666666666
+        ]
+      },
+      "protected_per_cost": {
+        "median": 22.34722222222222,
+        "q25": 13.25,
+        "q75": 30.708333333333332,
+        "mean": 23.81790524290524,
+        "ci95_mean": [
+          19.463859126984122,
+          28.56546807359307
+        ]
+      },
+      "treated_ha": {
+        "median": 11.5,
+        "q25": 6.0,
+        "q75": 45.75,
+        "mean": 23.9,
+        "ci95_mean": [
+          16.1,
+          32.66749999999999
+        ]
+      },
+      "contained_fraction": 0.7333333333333333
+    },
+    "resource_optimised": {
+      "affected_ha": {
+        "median": 6.5,
+        "q25": 5.0,
+        "q75": 303.75,
+        "mean": 150.23333333333332,
+        "ci95_mean": [
+          70.6725,
+          241.8033333333333
+        ]
+      },
+      "burned_ha": {
+        "median": 6.5,
+        "q25": 5.0,
+        "q75": 133.5,
+        "mean": 70.53333333333333,
+        "ci95_mean": [
+          35.165,
+          113.27083333333331
+        ]
+      },
+      "protected_ha": {
+        "median": 212.5,
+        "q25": 112.0,
+        "q75": 286.25,
+        "mean": 211.26666666666668,
+        "ci95_mean": [
+          172.73,
+          249.43666666666664
+        ]
+      },
+      "containment_time_min_censored": {
+        "median": 100.0,
+        "q25": 60.0,
+        "q75": 437.5,
+        "mean": 200.66666666666666,
+        "ci95_mean": [
+          142.32500000000002,
+          264.3333333333333
+        ]
+      },
+      "exposed_built_cells": {
+        "median": 0.0,
+        "q25": 0.0,
+        "q75": 0.0,
+        "mean": 0.6333333333333333,
+        "ci95_mean": [
+          0.13333333333333333,
+          1.2666666666666666
+        ]
       },
       "water_l": {
         "median": 3000.0,
-        "q25": 1250.0,
-        "q75": 11000.0,
-        "mean": 5800.0
+        "q25": 2000.0,
+        "q75": 12125.0,
+        "mean": 6766.666666666667,
+        "ci95_mean": [
+          4583.333333333333,
+          9150.0
+        ]
       },
       "fireline_m": {
         "median": 0.0,
         "q25": 0.0,
         "q75": 0.0,
-        "mean": 126.66666666666667
+        "mean": 16.666666666666668,
+        "ci95_mean": [
+          0.0,
+          50.0
+        ]
       },
       "agent_active_h": {
-        "median": 0.5,
-        "q25": 0.20833333333333331,
-        "q75": 3.0,
-        "mean": 1.9888888888888887
+        "median": 1.5833333333333333,
+        "q25": 0.375,
+        "q75": 3.7916666666666665,
+        "mean": 3.0722222222222224,
+        "ci95_mean": [
+          1.8495833333333334,
+          4.444444444444444
+        ]
       },
       "travel_km": {
-        "median": 15.592306185152895,
-        "q25": 10.020735271015283,
-        "q75": 54.57615970737427,
-        "mean": 32.096495036230294
+        "median": 16.624805683994776,
+        "q25": 10.541557719054007,
+        "q75": 65.40309075665769,
+        "mean": 38.10711166515731,
+        "ci95_mean": [
+          26.162993877336532,
+          51.386260981617
+        ]
       },
-      "contained_fraction": 0.6666666666666666
+      "units_deployed": {
+        "median": 2.0,
+        "q25": 1.0,
+        "q75": 3.0,
+        "mean": 1.9333333333333333,
+        "ci95_mean": [
+          1.6333333333333333,
+          2.2333333333333334
+        ]
+      },
+      "resource_cost": {
+        "median": 7.0,
+        "q25": 5.0,
+        "q75": 8.0,
+        "mean": 6.433333333333334,
+        "ci95_mean": [
+          5.766666666666667,
+          7.066666666666666
+        ]
+      },
+      "protected_per_cost": {
+        "median": 26.866666666666667,
+        "q25": 20.305555555555557,
+        "q75": 42.92857142857143,
+        "mean": 35.17933862433862,
+        "ci95_mean": [
+          27.901060185185187,
+          42.69719444444445
+        ]
+      },
+      "treated_ha": {
+        "median": 10.5,
+        "q25": 5.0,
+        "q75": 48.25,
+        "mean": 21.966666666666665,
+        "ci95_mean": [
+          14.631666666666666,
+          30.30083333333333
+        ]
+      },
+      "contained_fraction": 0.7333333333333333
+    }
+  },
+  "summary": {
+    "no_suppression": {
+      "affected_ha": "372.1 [280.7, 470.8]",
+      "protected_ha": "0.0 [0.0, 0.0]",
+      "units_deployed": "0.0 [0.0, 0.0]",
+      "resource_cost": "0.0 [0.0, 0.0]",
+      "water_l": "0.0 [0.0, 0.0]",
+      "agent_active_h": "0.0 [0.0, 0.0]",
+      "travel_km": "0.0 [0.0, 0.0]",
+      "contained_share": "0.00"
+    },
+    "baseline": {
+      "affected_ha": "162.5 [76.1, 259.6]",
+      "protected_ha": "200.0 [158.1, 248.6]",
+      "units_deployed": "3.3 [2.8, 3.8]",
+      "resource_cost": "9.0 [8.3, 9.6]",
+      "water_l": "8050.0 [4966.7, 11100.0]",
+      "agent_active_h": "5.3 [3.2, 7.7]",
+      "travel_km": "49.9 [32.7, 68.0]",
+      "contained_share": "0.73"
+    },
+    "risk_aware": {
+      "affected_ha": "131.2 [59.9, 216.0]",
+      "protected_ha": "227.6 [183.6, 270.9]",
+      "units_deployed": "3.7 [3.2, 4.2]",
+      "resource_cost": "9.6 [9.0, 10.1]",
+      "water_l": "8566.7 [5666.7, 11567.1]",
+      "agent_active_h": "6.5 [4.0, 9.4]",
+      "travel_km": "51.7 [36.2, 68.8]",
+      "contained_share": "0.73"
+    },
+    "dynamic": {
+      "affected_ha": "131.8 [61.1, 214.9]",
+      "protected_ha": "226.3 [186.9, 265.5]",
+      "units_deployed": "3.7 [3.2, 4.2]",
+      "resource_cost": "9.6 [9.0, 10.2]",
+      "water_l": "8183.3 [5398.8, 11233.7]",
+      "agent_active_h": "6.5 [3.9, 9.5]",
+      "travel_km": "52.3 [36.2, 70.7]",
+      "contained_share": "0.73"
+    },
+    "resource_optimised": {
+      "affected_ha": "150.2 [70.7, 241.8]",
+      "protected_ha": "211.3 [172.7, 249.4]",
+      "units_deployed": "1.9 [1.6, 2.2]",
+      "resource_cost": "6.4 [5.8, 7.1]",
+      "water_l": "6766.7 [4583.3, 9150.0]",
+      "agent_active_h": "3.1 [1.8, 4.4]",
+      "travel_km": "38.1 [26.2, 51.4]",
+      "contained_share": "0.73"
     }
   },
   "paired_tests": {
     "risk_aware_vs_baseline": {
-      "burned_ha": {
-        "mean_diff_vs_baseline": -29.3,
+      "affected_ha": {
+        "mean_diff": -31.366666666666667,
         "median_diff": 0.0,
-        "wins": 10,
-        "losses": 5,
-        "ties": 15,
-        "wilcoxon_p": 0.04791259765625
+        "ci95_mean_diff": [
+          -70.735,
+          6.933333333333334
+        ],
+        "better": 11,
+        "worse": 5,
+        "ties": 14,
+        "wilcoxon_p": 0.07418916446092644,
+        "direction": "lower is better"
+      },
+      "burned_ha": {
+        "mean_diff": -14.033333333333333,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -27.966666666666665,
+          -1.1325000000000045
+        ],
+        "better": 12,
+        "worse": 4,
+        "ties": 14,
+        "wilcoxon_p": 0.027845142552224658,
+        "direction": "lower is better"
+      },
+      "protected_ha": {
+        "mean_diff": 27.566666666666666,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -10.068333333333333,
+          65.93416666666667
+        ],
+        "better": 11,
+        "worse": 14,
+        "ties": 5,
+        "wilcoxon_p": 0.50037895063284,
+        "direction": "higher is better"
       },
       "containment_time_min_censored": {
-        "mean_diff_vs_baseline": -10.333333333333334,
+        "mean_diff": -6.0,
         "median_diff": 0.0,
-        "wins": 2,
-        "losses": 4,
-        "ties": 24,
-        "wilcoxon_p": 1.0
+        "ci95_mean_diff": [
+          -33.333333333333336,
+          15.008333333333288
+        ],
+        "better": 5,
+        "worse": 4,
+        "ties": 21,
+        "wilcoxon_p": 0.984375,
+        "direction": "lower is better"
       },
       "exposed_built_cells": {
-        "mean_diff_vs_baseline": -0.26666666666666666,
+        "mean_diff": -0.2,
         "median_diff": 0.0,
-        "wins": 2,
-        "losses": 1,
-        "ties": 27,
-        "wilcoxon_p": NaN
+        "ci95_mean_diff": [
+          -1.0,
+          0.4008333333333288
+        ],
+        "better": 3,
+        "worse": 1,
+        "ties": 26,
+        "wilcoxon_p": NaN,
+        "direction": "lower is better"
       },
       "water_l": {
-        "mean_diff_vs_baseline": 383.3333333333333,
+        "mean_diff": 516.6666666666666,
         "median_diff": 0.0,
-        "wins": 1,
-        "losses": 11,
-        "ties": 18,
-        "wilcoxon_p": 0.033203125
+        "ci95_mean_diff": [
+          -833.3333333333334,
+          1683.3333333333333
+        ],
+        "better": 4,
+        "worse": 14,
+        "ties": 12,
+        "wilcoxon_p": 0.04425368281198342,
+        "direction": "lower is better"
       },
       "fireline_m": {
-        "mean_diff_vs_baseline": 123.33333333333333,
+        "mean_diff": 143.33333333333334,
         "median_diff": 0.0,
-        "wins": 0,
-        "losses": 6,
-        "ties": 24,
-        "wilcoxon_p": 0.03125
+        "ci95_mean_diff": [
+          53.333333333333336,
+          256.6666666666667
+        ],
+        "better": 0,
+        "worse": 8,
+        "ties": 22,
+        "wilcoxon_p": 0.0078125,
+        "direction": "lower is better"
       },
       "agent_active_h": {
-        "mean_diff_vs_baseline": 1.05,
-        "median_diff": 0.0,
-        "wins": 1,
-        "losses": 14,
-        "ties": 15,
-        "wilcoxon_p": 0.0028319549408299606
+        "mean_diff": 1.2055555555555555,
+        "median_diff": 0.41666666666666785,
+        "ci95_mean_diff": [
+          0.2999999999999999,
+          2.200138888888888
+        ],
+        "better": 3,
+        "worse": 18,
+        "ties": 9,
+        "wilcoxon_p": 0.00541863960371739,
+        "direction": "lower is better"
       },
       "travel_km": {
-        "mean_diff_vs_baseline": 4.159598246137858,
-        "median_diff": 0.49169092776420786,
-        "wins": 3,
-        "losses": 17,
-        "ties": 10,
-        "wilcoxon_p": 0.006389617919921875
+        "mean_diff": 1.7996389950365312,
+        "median_diff": 0.6638573317495675,
+        "ci95_mean_diff": [
+          -7.294177985335365,
+          8.765244814080473
+        ],
+        "better": 11,
+        "worse": 17,
+        "ties": 2,
+        "wilcoxon_p": 0.05638675391674042,
+        "direction": "lower is better"
+      },
+      "units_deployed": {
+        "mean_diff": 0.43333333333333335,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          0.2,
+          0.7
+        ],
+        "better": 1,
+        "worse": 11,
+        "ties": 18,
+        "wilcoxon_p": 0.0048828125,
+        "direction": "lower is better"
+      },
+      "resource_cost": {
+        "mean_diff": 0.6333333333333333,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          0.3333333333333333,
+          0.9666666666666667
+        ],
+        "better": 1,
+        "worse": 11,
+        "ties": 18,
+        "wilcoxon_p": 0.001953125,
+        "direction": "lower is better"
+      },
+      "protected_per_cost": {
+        "mean_diff": -0.6100937950937954,
+        "median_diff": -0.11111111111111072,
+        "ci95_mean_diff": [
+          -5.175631493506492,
+          3.7344380110630104
+        ],
+        "better": 10,
+        "worse": 16,
+        "ties": 4,
+        "wilcoxon_p": 0.4613109760118774,
+        "direction": "higher is better"
+      },
+      "treated_ha": {
+        "mean_diff": 13.166666666666666,
+        "median_diff": 3.0,
+        "ci95_mean_diff": [
+          7.5,
+          19.73583333333332
+        ],
+        "better": 1,
+        "worse": 21,
+        "ties": 8,
+        "wilcoxon_p": 0.0001994057018156141,
+        "direction": "lower is better"
       }
     },
     "dynamic_vs_baseline": {
-      "burned_ha": {
-        "mean_diff_vs_baseline": -31.866666666666667,
+      "affected_ha": {
+        "mean_diff": -30.766666666666666,
         "median_diff": 0.0,
-        "wins": 10,
-        "losses": 5,
-        "ties": 15,
-        "wilcoxon_p": 0.0301513671875
+        "ci95_mean_diff": [
+          -63.90416666666666,
+          2.534999999999991
+        ],
+        "better": 12,
+        "worse": 2,
+        "ties": 16,
+        "wilcoxon_p": 0.023789604192528985,
+        "direction": "lower is better"
+      },
+      "burned_ha": {
+        "mean_diff": -14.333333333333334,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -26.303333333333335,
+          -2.731666666666676
+        ],
+        "better": 12,
+        "worse": 2,
+        "ties": 16,
+        "wilcoxon_p": 0.017001175423047934,
+        "direction": "lower is better"
+      },
+      "protected_ha": {
+        "mean_diff": 26.3,
+        "median_diff": -0.5,
+        "ci95_mean_diff": [
+          -8.604166666666666,
+          59.53333333333333
+        ],
+        "better": 12,
+        "worse": 15,
+        "ties": 3,
+        "wilcoxon_p": 0.630353276461755,
+        "direction": "higher is better"
       },
       "containment_time_min_censored": {
-        "mean_diff_vs_baseline": -9.0,
+        "mean_diff": -14.0,
         "median_diff": 0.0,
-        "wins": 2,
-        "losses": 4,
-        "ties": 24,
-        "wilcoxon_p": 1.0
+        "ci95_mean_diff": [
+          -41.666666666666664,
+          6.0
+        ],
+        "better": 5,
+        "worse": 3,
+        "ties": 22,
+        "wilcoxon_p": 0.328125,
+        "direction": "lower is better"
       },
       "exposed_built_cells": {
-        "mean_diff_vs_baseline": -0.23333333333333334,
+        "mean_diff": -0.26666666666666666,
         "median_diff": 0.0,
-        "wins": 2,
-        "losses": 2,
+        "ci95_mean_diff": [
+          -1.1,
+          0.26666666666666666
+        ],
+        "better": 2,
+        "worse": 2,
         "ties": 26,
-        "wilcoxon_p": NaN
+        "wilcoxon_p": NaN,
+        "direction": "lower is better"
       },
       "water_l": {
-        "mean_diff_vs_baseline": 233.33333333333334,
-        "median_diff": 0.0,
-        "wins": 1,
-        "losses": 11,
-        "ties": 18,
-        "wilcoxon_p": 0.03076171875
+        "mean_diff": 133.33333333333334,
+        "median_diff": 500.0,
+        "ci95_mean_diff": [
+          -1167.0833333333335,
+          1167.0833333333312
+        ],
+        "better": 5,
+        "worse": 16,
+        "ties": 9,
+        "wilcoxon_p": 0.05895903895316043,
+        "direction": "lower is better"
       },
       "fireline_m": {
-        "mean_diff_vs_baseline": 126.66666666666667,
+        "mean_diff": 143.33333333333334,
         "median_diff": 0.0,
-        "wins": 0,
-        "losses": 7,
-        "ties": 23,
-        "wilcoxon_p": 0.015625
+        "ci95_mean_diff": [
+          50.0,
+          263.3333333333333
+        ],
+        "better": 0,
+        "worse": 8,
+        "ties": 22,
+        "wilcoxon_p": 0.0078125,
+        "direction": "lower is better"
       },
       "agent_active_h": {
-        "mean_diff_vs_baseline": 1.0611111111111113,
-        "median_diff": 0.0,
-        "wins": 1,
-        "losses": 14,
-        "ties": 15,
-        "wilcoxon_p": 0.0028319549408299606
+        "mean_diff": 1.1833333333333336,
+        "median_diff": 0.25,
+        "ci95_mean_diff": [
+          0.08305555555555547,
+          2.433749999999999
+        ],
+        "better": 6,
+        "worse": 15,
+        "ties": 9,
+        "wilcoxon_p": 0.055807301363664644,
+        "direction": "lower is better"
       },
       "travel_km": {
-        "mean_diff_vs_baseline": 3.236895765474748,
-        "median_diff": 0.49169092776420786,
-        "wins": 4,
-        "losses": 16,
+        "mean_diff": 2.478483620360865,
+        "median_diff": 1.1646063180785777,
+        "ci95_mean_diff": [
+          -6.362814904369482,
+          9.689501389752559
+        ],
+        "better": 10,
+        "worse": 19,
+        "ties": 1,
+        "wilcoxon_p": 0.02433420717716217,
+        "direction": "lower is better"
+      },
+      "units_deployed": {
+        "mean_diff": 0.43333333333333335,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          0.23333333333333334,
+          0.6666666666666666
+        ],
+        "better": 0,
+        "worse": 11,
+        "ties": 19,
+        "wilcoxon_p": 0.0009765625,
+        "direction": "lower is better"
+      },
+      "resource_cost": {
+        "mean_diff": 0.6333333333333333,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          0.3333333333333333,
+          0.9666666666666667
+        ],
+        "better": 0,
+        "worse": 11,
+        "ties": 19,
+        "wilcoxon_p": 0.0009765625,
+        "direction": "lower is better"
+      },
+      "protected_per_cost": {
+        "mean_diff": -0.6387974987974989,
+        "median_diff": -0.16666666666666607,
+        "ci95_mean_diff": [
+          -4.935041366041366,
+          3.293356721981719
+        ],
+        "better": 11,
+        "worse": 16,
+        "ties": 3,
+        "wilcoxon_p": 0.5805271713582867,
+        "direction": "higher is better"
+      },
+      "treated_ha": {
+        "mean_diff": 11.8,
+        "median_diff": 3.0,
+        "ci95_mean_diff": [
+          6.266666666666667,
+          18.166666666666668
+        ],
+        "better": 1,
+        "worse": 22,
+        "ties": 7,
+        "wilcoxon_p": 0.00015906067079487072,
+        "direction": "lower is better"
+      }
+    },
+    "resource_optimised_vs_baseline": {
+      "affected_ha": {
+        "mean_diff": -12.3,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -44.23416666666667,
+          20.339166666666635
+        ],
+        "better": 8,
+        "worse": 8,
+        "ties": 14,
+        "wilcoxon_p": 0.5011612096926531,
+        "direction": "lower is better"
+      },
+      "burned_ha": {
+        "mean_diff": -12.533333333333333,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -25.1,
+          -1.2316666666666758
+        ],
+        "better": 10,
+        "worse": 6,
+        "ties": 14,
+        "wilcoxon_p": 0.0868212448483251,
+        "direction": "lower is better"
+      },
+      "protected_ha": {
+        "mean_diff": 11.266666666666667,
+        "median_diff": -0.5,
+        "ci95_mean_diff": [
+          -21.566666666666666,
+          43.23833333333331
+        ],
+        "better": 12,
+        "worse": 15,
+        "ties": 3,
+        "wilcoxon_p": 0.8947622462492814,
+        "direction": "higher is better"
+      },
+      "containment_time_min_censored": {
+        "mean_diff": -4.0,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -34.0,
+          18.34166666666662
+        ],
+        "better": 4,
+        "worse": 6,
+        "ties": 20,
+        "wilcoxon_p": 0.912109375,
+        "direction": "lower is better"
+      },
+      "exposed_built_cells": {
+        "mean_diff": -0.26666666666666666,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -1.1675,
+          0.43333333333333335
+        ],
+        "better": 3,
+        "worse": 2,
+        "ties": 25,
+        "wilcoxon_p": NaN,
+        "direction": "lower is better"
+      },
+      "water_l": {
+        "mean_diff": -1283.3333333333333,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -2833.3333333333335,
+          33.333333333333336
+        ],
+        "better": 10,
+        "worse": 11,
+        "ties": 9,
+        "wilcoxon_p": 0.2435206791503126,
+        "direction": "lower is better"
+      },
+      "fireline_m": {
+        "mean_diff": 16.666666666666668,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          0.0,
+          50.0
+        ],
+        "better": 0,
+        "worse": 1,
+        "ties": 29,
+        "wilcoxon_p": NaN,
+        "direction": "lower is better"
+      },
+      "agent_active_h": {
+        "mean_diff": -2.2666666666666666,
+        "median_diff": -0.6666666666666666,
+        "ci95_mean_diff": [
+          -3.927916666666667,
+          -0.9555555555555556
+        ],
+        "better": 19,
+        "worse": 8,
+        "ties": 3,
+        "wilcoxon_p": 0.00736123604976463,
+        "direction": "lower is better"
+      },
+      "travel_km": {
+        "mean_diff": -11.743523355321496,
+        "median_diff": -5.097882751679193,
+        "ci95_mean_diff": [
+          -21.57566709010868,
+          -3.5490137672363944
+        ],
+        "better": 20,
+        "worse": 10,
+        "ties": 0,
+        "wilcoxon_p": 0.007612137123942375,
+        "direction": "lower is better"
+      },
+      "units_deployed": {
+        "mean_diff": -1.3333333333333333,
+        "median_diff": -1.0,
+        "ci95_mean_diff": [
+          -1.8,
+          -0.9666666666666667
+        ],
+        "better": 22,
+        "worse": 0,
+        "ties": 8,
+        "wilcoxon_p": 2.8324033847349018e-05,
+        "direction": "lower is better"
+      },
+      "resource_cost": {
+        "mean_diff": -2.533333333333333,
+        "median_diff": -2.0,
+        "ci95_mean_diff": [
+          -3.2008333333333336,
+          -1.8333333333333333
+        ],
+        "better": 23,
+        "worse": 0,
+        "ties": 7,
+        "wilcoxon_p": 2.2916879697814887e-05,
+        "direction": "lower is better"
+      },
+      "protected_per_cost": {
+        "mean_diff": 10.722635882635881,
+        "median_diff": 6.270833333333334,
+        "ci95_mean_diff": [
+          5.311876202501203,
+          16.475706289081288
+        ],
+        "better": 22,
+        "worse": 7,
+        "ties": 1,
+        "wilcoxon_p": 9.822472929954529e-05,
+        "direction": "higher is better"
+      },
+      "treated_ha": {
+        "mean_diff": 9.866666666666667,
+        "median_diff": 2.5,
+        "ci95_mean_diff": [
+          4.8325,
+          15.634166666666662
+        ],
+        "better": 4,
+        "worse": 18,
+        "ties": 8,
+        "wilcoxon_p": 0.0036310773647186445,
+        "direction": "lower is better"
+      }
+    },
+    "resource_optimised_vs_dynamic": {
+      "affected_ha": {
+        "mean_diff": 18.466666666666665,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          5.130833333333334,
+          34.5058333333333
+        ],
+        "better": 1,
+        "worse": 10,
+        "ties": 19,
+        "wilcoxon_p": 0.0087890625,
+        "direction": "lower is better"
+      },
+      "burned_ha": {
+        "mean_diff": 1.8,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -1.1008333333333333,
+          5.333333333333333
+        ],
+        "better": 4,
+        "worse": 7,
+        "ties": 19,
+        "wilcoxon_p": 0.5029296875,
+        "direction": "lower is better"
+      },
+      "protected_ha": {
+        "mean_diff": -15.033333333333333,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -29.866666666666667,
+          -2.832500000000005
+        ],
+        "better": 11,
+        "worse": 11,
+        "ties": 8,
+        "wilcoxon_p": 0.28270083015196856,
+        "direction": "higher is better"
+      },
+      "containment_time_min_censored": {
+        "mean_diff": 10.0,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          0.6666666666666666,
+          23.0
+        ],
+        "better": 1,
+        "worse": 4,
+        "ties": 25,
+        "wilcoxon_p": NaN,
+        "direction": "lower is better"
+      },
+      "exposed_built_cells": {
+        "mean_diff": 0.0,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -0.3,
+          0.3
+        ],
+        "better": 1,
+        "worse": 1,
+        "ties": 28,
+        "wilcoxon_p": NaN,
+        "direction": "lower is better"
+      },
+      "water_l": {
+        "mean_diff": -1416.6666666666667,
+        "median_diff": -250.0,
+        "ci95_mean_diff": [
+          -2517.083333333333,
+          -483.3333333333333
+        ],
+        "better": 15,
+        "worse": 5,
         "ties": 10,
-        "wilcoxon_p": 0.01531219482421875
+        "wilcoxon_p": 0.03266594161498328,
+        "direction": "lower is better"
+      },
+      "fireline_m": {
+        "mean_diff": -126.66666666666667,
+        "median_diff": 0.0,
+        "ci95_mean_diff": [
+          -230.0,
+          -46.666666666666664
+        ],
+        "better": 8,
+        "worse": 0,
+        "ties": 22,
+        "wilcoxon_p": 0.0078125,
+        "direction": "lower is better"
+      },
+      "agent_active_h": {
+        "mean_diff": -3.4499999999999997,
+        "median_diff": -0.75,
+        "ci95_mean_diff": [
+          -5.483472222222223,
+          -1.7944444444444447
+        ],
+        "better": 23,
+        "worse": 4,
+        "ties": 3,
+        "wilcoxon_p": 9.865493078617278e-05,
+        "direction": "lower is better"
+      },
+      "travel_km": {
+        "mean_diff": -14.222006975682364,
+        "median_diff": -6.466146053521951,
+        "ci95_mean_diff": [
+          -21.58072737618389,
+          -8.32588249355236
+        ],
+        "better": 24,
+        "worse": 3,
+        "ties": 3,
+        "wilcoxon_p": 3.725290298461914e-07,
+        "direction": "lower is better"
+      },
+      "units_deployed": {
+        "mean_diff": -1.7666666666666666,
+        "median_diff": -2.0,
+        "ci95_mean_diff": [
+          -2.1666666666666665,
+          -1.4
+        ],
+        "better": 27,
+        "worse": 0,
+        "ties": 3,
+        "wilcoxon_p": 4.014827611704641e-06,
+        "direction": "lower is better"
+      },
+      "resource_cost": {
+        "mean_diff": -3.1666666666666665,
+        "median_diff": -3.5,
+        "ci95_mean_diff": [
+          -3.7008333333333336,
+          -2.566666666666667
+        ],
+        "better": 27,
+        "worse": 0,
+        "ties": 3,
+        "wilcoxon_p": 4.674815184578341e-06,
+        "direction": "lower is better"
+      },
+      "protected_per_cost": {
+        "mean_diff": 11.36143338143338,
+        "median_diff": 8.438492063492063,
+        "ci95_mean_diff": [
+          7.060023208273208,
+          15.793393518518508
+        ],
+        "better": 25,
+        "worse": 2,
+        "ties": 3,
+        "wilcoxon_p": 5.5283308029174805e-06,
+        "direction": "higher is better"
+      },
+      "treated_ha": {
+        "mean_diff": -1.9333333333333333,
+        "median_diff": -1.0,
+        "ci95_mean_diff": [
+          -3.3675,
+          -0.4
+        ],
+        "better": 17,
+        "worse": 3,
+        "ties": 10,
+        "wilcoxon_p": 0.010697012287041978,
+        "direction": "lower is better"
       }
     }
   },
-  "runtime_s": 30.508289337158203
+  "by_condition": [
+    {
+      "condition": "wind_class",
+      "value": "moderate (<7 m/s)",
+      "n_scenarios": 16,
+      "no_suppression: affected": 201.6,
+      "baseline: affected": 23.2,
+      "baseline: protected": 172.4,
+      "risk_aware: affected": 10.2,
+      "risk_aware: protected": 184.1,
+      "dynamic: affected": 8.3,
+      "dynamic: protected": 186.5,
+      "resource_optimised: affected": 9.0,
+      "resource_optimised: protected": 187.4
+    },
+    {
+      "condition": "wind_class",
+      "value": "strong (>=7 m/s)",
+      "n_scenarios": 14,
+      "no_suppression: affected": 566.9,
+      "baseline: affected": 321.8,
+      "baseline: protected": 231.6,
+      "risk_aware: affected": 269.4,
+      "risk_aware: protected": 277.2,
+      "dynamic: affected": 272.9,
+      "dynamic: protected": 271.8,
+      "resource_optimised: affected": 311.6,
+      "resource_optimised: protected": 238.5
+    },
+    {
+      "condition": "shift",
+      "value": "steady wind",
+      "n_scenarios": 16,
+      "no_suppression: affected": 273.3,
+      "baseline: affected": 96.3,
+      "baseline: protected": 168.9,
+      "risk_aware: affected": 70.9,
+      "risk_aware: protected": 191.4,
+      "dynamic: affected": 59.8,
+      "dynamic: protected": 203.4,
+      "resource_optimised: affected": 71.4,
+      "resource_optimised: protected": 193.7
+    },
+    {
+      "condition": "shift",
+      "value": "wind shift",
+      "n_scenarios": 14,
+      "no_suppression: affected": 484.9,
+      "baseline: affected": 238.2,
+      "baseline: protected": 235.5,
+      "risk_aware: affected": 200.0,
+      "risk_aware: protected": 268.9,
+      "dynamic: affected": 214.0,
+      "dynamic: protected": 252.4,
+      "resource_optimised: affected": 240.3,
+      "resource_optimised: protected": 231.4
+    },
+    {
+      "condition": "dryness",
+      "value": "dry (RH>=20%)",
+      "n_scenarios": 20,
+      "no_suppression: affected": 370.6,
+      "baseline: affected": 171.4,
+      "baseline: protected": 189.8,
+      "risk_aware: affected": 141.8,
+      "risk_aware: protected": 213.9,
+      "dynamic: affected": 146.5,
+      "dynamic: protected": 208.7,
+      "resource_optimised: affected": 168.3,
+      "resource_optimised: protected": 191.2
+    },
+    {
+      "condition": "dryness",
+      "value": "very dry (RH<20%)",
+      "n_scenarios": 10,
+      "no_suppression: affected": 375.0,
+      "baseline: affected": 144.8,
+      "baseline: protected": 220.5,
+      "risk_aware: affected": 109.8,
+      "risk_aware: protected": 254.9,
+      "dynamic: affected": 102.3,
+      "dynamic: protected": 261.5,
+      "resource_optimised: affected": 114.1,
+      "resource_optimised: protected": 251.4
+    },
+    {
+      "condition": "ignition_fuel",
+      "value": "crop",
+      "n_scenarios": 7,
+      "no_suppression: affected": 297.0,
+      "baseline: affected": 144.1,
+      "baseline: protected": 144.3,
+      "risk_aware: affected": 73.9,
+      "risk_aware: protected": 205.4,
+      "dynamic: affected": 112.9,
+      "dynamic: protected": 167.7,
+      "resource_optimised: affected": 142.3,
+      "resource_optimised: protected": 143.6
+    },
+    {
+      "condition": "ignition_fuel",
+      "value": "grass",
+      "n_scenarios": 7,
+      "no_suppression: affected": 678.1,
+      "baseline: affected": 438.7,
+      "baseline: protected": 223.9,
+      "risk_aware: affected": 408.3,
+      "risk_aware: protected": 248.6,
+      "dynamic: affected": 380.4,
+      "dynamic: protected": 273.7,
+      "resource_optimised: affected": 410.7,
+      "resource_optimised: protected": 248.1
+    },
+    {
+      "condition": "ignition_fuel",
+      "value": "tree",
+      "n_scenarios": 16,
+      "no_suppression: affected": 271.0,
+      "baseline: affected": 49.8,
+      "baseline: protected": 213.9,
+      "risk_aware: affected": 35.0,
+      "risk_aware: protected": 228.1,
+      "dynamic: affected": 31.2,
+      "dynamic: protected": 231.2,
+      "resource_optimised: affected": 39.8,
+      "resource_optimised: protected": 224.8
+    }
+  ],
+  "runtime_s": 48.57579016685486
 }

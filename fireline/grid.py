@@ -73,6 +73,14 @@ class GridSpec:
         x, y = tr.transform(lon, lat)
         return self.cell_of_xy(x, y)
 
+    def lonlat_of_cell(self, r, c):
+        """Lon/lat of a cell centre."""
+        tr = Transformer.from_crs(self.epsg, 4326, always_xy=True)
+        x = self.x0 + (np.asarray(c) + 0.5) * self.cell_m
+        y = self.y1 - (np.asarray(r) + 0.5) * self.cell_m
+        lon, lat = tr.transform(x, y)
+        return float(lon), float(lat)
+
     def inside(self, r, c):
         r, c = np.asarray(r), np.asarray(c)
         return (r >= 0) & (r < self.ny) & (c >= 0) & (c < self.nx)

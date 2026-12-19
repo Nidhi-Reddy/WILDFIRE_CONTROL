@@ -1,2 +1,43 @@
-...........                                                              [100%]
-11 passed in 4.88s
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/fireline
+plugins: anyio-4.15.1, zarr-3.4.2
+collecting ... collected 34 items
+
+tests/test_app.py::test_dashboard_runs PASSED                            [  2%]
+tests/test_app.py::test_dashboard_live_controls_and_optimisation PASSED  [  5%]
+tests/test_core.py::test_grid_spec_matches_pdf_constraints PASSED        [  8%]
+tests/test_core.py::test_aoi_is_configurable PASSED                      [ 11%]
+tests/test_core.py::test_slope_aspect_on_synthetic_plane PASSED          [ 14%]
+tests/test_core.py::test_downwind_spreads_further_than_upwind PASSED     [ 17%]
+tests/test_core.py::test_nonburnable_never_burns_and_state_is_conserved PASSED [ 20%]
+tests/test_core.py::test_deterministic_with_same_inputs PASSED           [ 23%]
+tests/test_core.py::test_drier_and_windier_burns_more PASSED             [ 26%]
+tests/test_core.py::test_fireline_blocks_low_intensity_fire PASSED       [ 29%]
+tests/test_core.py::test_agents_respect_constraints PASSED               [ 32%]
+tests/test_core.py::test_containment_definitions PASSED                  [ 35%]
+tests/test_final.py::test_forecast_probabilities_and_monotone_area PASSED [ 38%]
+tests/test_final.py::test_forecast_member0_matches_deterministic_simulator PASSED [ 41%]
+tests/test_final.py::test_forecast_does_not_mutate_live_state PASSED     [ 44%]
+tests/test_final.py::test_area_breakdown_no_double_counting PASSED       [ 47%]
+tests/test_final.py::test_counterfactual_is_matched_no_suppression_run PASSED [ 50%]
+tests/test_final.py::test_protected_mask_cells_are_unburned_untreated_fuel PASSED [ 52%]
+tests/test_final.py::test_enumerate_fleets_count PASSED                  [ 55%]
+tests/test_final.py::test_fleet_sweep_choice_meets_target_and_pareto PASSED [ 58%]
+tests/test_final.py::test_sweep_does_not_mutate_live_session PASSED      [ 61%]
+tests/test_final.py::test_reserved_units_are_never_tasked PASSED         [ 64%]
+tests/test_final.py::test_set_active_fleet PASSED                        [ 67%]
+tests/test_final.py::test_live_session_matches_batch_runner PASSED       [ 70%]
+tests/test_final.py::test_weather_change_applies_to_strategy_and_counterfactual PASSED [ 73%]
+tests/test_final.py::test_projections_ordered PASSED                     [ 76%]
+tests/test_final.py::test_recommendations_are_evidence_backed PASSED     [ 79%]
+tests/test_final.py::test_alert_levels_from_forecast PASSED              [ 82%]
+tests/test_final.py::test_fetch_firms_requires_key_and_never_prints_it PASSED [ 85%]
+tests/test_final.py::test_ignition_feature_builders_have_no_future_leakage PASSED [ 88%]
+tests/test_final.py::test_ignition_map_if_trained PASSED                 [ 91%]
+tests/test_final.py::test_burn_probability_accepts_ignition_weights PASSED [ 94%]
+tests/test_final.py::test_hour12_inspect_on_synthetic_points PASSED      [ 97%]
+tests/test_final.py::test_end_to_end_all_strategies_same_scenario PASSED [100%]
+
+============================= 34 passed in 45.73s ==============================

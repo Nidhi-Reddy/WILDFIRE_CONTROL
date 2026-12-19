@@ -38,15 +38,18 @@ class Agent:
     cells_extinguished: int = 0
     active_min: float = 0.0
     refused: int = 0
+    reserved: bool = False             # held in reserve by a resource-limiting strategy (not dispatched)
+    tasks: int = 0                     # assignments accepted (a unit with tasks > 0 counts as deployed)
 
     @property
     def available(self):
-        return self.status != COOLDOWN
+        return self.status != COOLDOWN and not self.reserved
 
     def snapshot(self):
         return {"id": self.id, "kind": self.kind, "r": self.r, "c": self.c, "status": self.status,
                 "target": list(self.target) if self.target else None, "capacity": round(self.capacity, 1),
-                "cooldown_left": round(self.cooldown_left, 1), "travel_km": round(self.travel_m / 1000, 3)}
+                "cooldown_left": round(self.cooldown_left, 1), "travel_km": round(self.travel_m / 1000, 3),
+                "reserved": self.reserved, "water_used_l": round(self.water_used_l, 1), "tasks": self.tasks}
 
 
 class TravelModel:
@@ -63,9 +66,12 @@ class TravelModel:
         crew_v = 6.0 * np.exp(-3.5 * np.abs(np.tan(slope) + 0.05)) * 0.6
         crew_v[water] = 0
         ec = cfg["agents"]["engine"]
-        # No road data in the public stand-in set: engines may only cross open, gentle, non-forest terrain or built-up cells.
-        eng_ok = ((layers["slope"] <= ec["max_slope_deg"]) & np.isin(lc, [20, 30, 40, 50, 60])) & ~water
-        eng_v = np.where(eng_ok, ec["speed_kmh"], 0.0)
+        # No road data in the public stand-in set (organiser roads would replace this): engines drive at full speed on
+        # open, gentle terrain (shrub/grass/crop/built/bare, slope <= max) and slowly through gentle tree cover
+        # (ESTIMATED estate/plantation tracks, forest_speed_kmh). Steep cells (> max slope) and water are impassable.
+        gentle = (layers["slope"] <= ec["max_slope_deg"]) & ~water
+        eng_v = np.where(gentle & np.isin(lc, [20, 30, 40, 50, 60]), ec["speed_kmh"], 0.0)
+        eng_v = np.where(gentle & (lc == 10), ec.get("forest_speed_kmh", 0.0), eng_v)
         self.speed = {"crew": crew_v, "engine": eng_v}
         self._idx = np.arange(H * W).reshape(H, W)
 
@@ -164,14 +170,22 @@ class AgentManager:
         if (r, c) in taken or not self.feasible(agent, sim, r, c, action):
             agent.refused += 1
             return False
-        path = self.travel.path_to(agent.kind, agent.r, agent.c, r, c, self.blocked(sim))
+        blocked = self.blocked(sim)
+        attack_ground = action == "attack" and agent.kind != "helicopter"
+        if attack_ground:
+            # direct attack is done from the edge: route to the burning target cell, then stop one cell short
+            blocked = blocked.copy(); blocked[r, c] = False
+        path = self.travel.path_to(agent.kind, agent.r, agent.c, r, c, blocked)
         if path is None:
             agent.refused += 1
             return False
+        if attack_ground and path and tuple(path[-1]) == (r, c):
+            path = path[:-1]
         changed = agent.target is not None and agent.target[:2] != (r, c)
         agent.target, agent.target_score, agent.path = (r, c, action), score, path
         agent.status = MOVING if path else WORKING
         agent.work_left = self.work_minutes(agent, action)
+        agent.tasks += 1
         self.log.append({"t_min": sim.state.t_min, "agent": agent.id, "target": [r, c], "action": action,
                          "score": round(float(score), 3), "reassigned": changed, "reason": reason})
         return True
@@ -280,3 +294,41 @@ class AgentManager:
 
     def snapshot(self):
         return [a.snapshot() for a in self.agents]
+
+    def clone(self) -> "AgentManager":
+        """Copy for look-ahead rollouts: agents and log are copied, the (read-only) travel model is shared."""
+        import copy as _copy
+        m = AgentManager.__new__(AgentManager)
+        m.__dict__.update(self.__dict__)
+        m.agents = [_copy.deepcopy(a) for a in self.agents]
+        m.log = list(self.log)
+        return m
+
+    def add_unit(self, kind: str) -> Agent:
+        """Add one unit of `kind` at a staging base (used for what-if 'one more unit' sweeps)."""
+        A = self.cfg["agents"]
+        n = sum(1 for a in self.agents if a.kind == kind)
+        bases = self._bases()
+        b = bases[len(self.agents) % len(bases)]
+        cap = A["crew"]["cells_before_rest"] if kind == "crew" else A[kind]["water_l"]
+        a = Agent(f"{kind[:3].upper()}-{n+1}", kind, b[0], b[1], b, A[kind]["max_kw_m"], cap, cap)
+        self.agents.append(a)
+        return a
+
+    def fleet_counts(self, deployed_only=False) -> dict:
+        out = {"crew": 0, "engine": 0, "helicopter": 0}
+        for a in self.agents:
+            if not deployed_only or a.tasks > 0:
+                out[a.kind] += 1
+        return out
+
+    def set_active_fleet(self, fleet: dict):
+        """Reserve every unit beyond fleet[kind] (engaged units are kept first). Reserved units drop their task."""
+        for kind in ("crew", "engine", "helicopter"):
+            units = [a for a in self.agents if a.kind == kind]
+            units.sort(key=lambda a: (a.target is None, a.id))
+            for i, a in enumerate(units):
+                keep = i < int(fleet.get(kind, 0))
+                if not keep and a.target is not None and a.status != COOLDOWN:
+                    a.target, a.path, a.status = None, [], IDLE
+                a.reserved = not keep

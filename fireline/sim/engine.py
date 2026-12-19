@@ -130,10 +130,15 @@ class Simulator:
                         "head_deg": (np.degrees(head) + 360) % 360, "lb": lb, "ecc": ecc}
         self._cache_key = key
 
-    def _ignite(self, r, c):
+    def _ignite(self, r, c, rate=None):
+        """rate: local front spread rate (m/min) with which the fire ENTERS each cell. Byram intensity uses the
+        local rate, so head-fire cells are intense while flank/backing cells are not (None = head rate, used for
+        the initial point ignition: conservative)."""
         s = self.state
         ok = s.state[r, c] == FUEL
         r, c = r[ok], c[ok]
+        if rate is not None:
+            rate = np.asarray(rate)[ok]
         s.state[r, c] = BURNING
         # A cell stays "burning" (actively spreading) until the front has had time to cross it on the flanks,
         # not only for the flaming residence time; otherwise slow fuels could never pass fire across a 100 m cell.
@@ -142,7 +147,10 @@ class Simulator:
         s.burn_left[r, c] = np.minimum(self.L["residence"][r, c] + self.cell / flank, self.P.get("max_active_min", 360))
         s.arrival_min[r, c] = s.t_min
         s.progress[:, r, c] = 0.0
-        s.intensity[r, c] = self._fields["intensity"][r, c]
+        if rate is None:
+            s.intensity[r, c] = self._fields["intensity"][r, c]
+        else:
+            s.intensity[r, c] = self.P["heat_content_kj_kg"] * self.L["load"][r, c] * rate / 60.0
         return len(r)
 
     def step(self, weather: Weather | None = None) -> int:
@@ -165,21 +173,22 @@ class Simulator:
             if not burning.any():
                 break
             ign = np.zeros_like(burning)
+            ign_rate = np.zeros(burning.shape)
             for k, (dr, dc, _) in enumerate(NEIGH):
                 s.progress[k][burning] += rk[k][burning] * dt
                 reached = burning & (s.progress[k] >= self.dist[k])
                 if not reached.any():
                     continue
-                tgt = shift(reached, dr, dc, False)
-                ign |= tgt & (s.state == FUEL)
+                tgt = shift(reached, dr, dc, False) & (s.state == FUEL)
                 # a high-intensity fire can cross a 100 m fireline and ignite the cell beyond it
                 hot = reached & (s.intensity > breach)
                 if hot.any():
                     over_line = shift(hot, dr, dc, False) & (s.state == FIRELINE)
-                    beyond = shift(over_line, dr, dc, False) & (s.state == FUEL)
-                    ign |= beyond
+                    tgt |= shift(over_line, dr, dc, False) & (s.state == FUEL)
+                ign |= tgt
+                ign_rate[tgt] = np.maximum(ign_rate[tgt], rk[k][tgt])     # rate of the front travelling in direction k
             rr, cc = np.nonzero(ign)
-            new += self._ignite(rr, cc)
+            new += self._ignite(rr, cc, ign_rate[rr, cc])
             s.burn_left[burning] -= dt
             out = burning & (s.burn_left <= 0)
             s.state[out] = BURNED

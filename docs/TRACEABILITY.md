@@ -1,22 +1,41 @@
-# Requirement traceability (official PDF, 2 pages)
+# Requirement traceability (official PDF "PS1 – The Fireline", 2 pages)
 
-| PDF item | Page | Where it is implemented | Evidence |
-|---|---|---|---|
-| Platform modelling, predicting, visualising spread over complex terrain | 1 | whole repo; real Nilgiris terrain (2006–2423 m) | dashboard, RESULTS.md |
-| Integrate physics simulation, predictive AI, multi-agent coordination, resource optimisation | 1 | runner.run_scenario loop | tests/test_core.py::test_agents_respect_constraints |
-| Process multi-source data, address inconsistencies, reliable environment | 1 | fireline/data/adapters.py, build.py; requirements.txt; tests | reports/data_quality.json, provenance.json |
-| Evaluate strategies vs baseline, measurable improvement | 1 | scripts/run_experiments.py | results/experiments_summary.json |
-| Missing values, duplicates, inconsistent measurements, heterogeneous formats, feature engineering, spatio-temporal integration | 1 | RasterAdapter (_quality, fill_nearest, range checks, reprojection), PointsAdapter (column mapping, de-duplication, confidence filter), features.py | data_quality.json |
-| Predictive model: ignition probabilities, propagation patterns, vulnerable regions, changing conditions | 1 | models/spread_ml.py + train_spread_model.py (propagation, real data); train_ignition_model.py (activity proxy, needs FIRMS); vulnerability.py (risk under current weather) | reports/spread_model_metrics.json |
-| Physics: elevation, slope, vegetation density, moisture, wind direction, weather | 1 | sim/engine.py (slope, aspect, fuel load/R0 from land cover, Simard moisture + Rothermel damping, wind vector, T/RH) | tests: downwind, drier/windier |
-| Multi-agent: movement constraints, capacity, cooldown | 1 | agents.py (TravelModel, AgentManager.feasible/assign/step, cooldowns) | test_agents_respect_constraints |
-| Resource optimisation prioritising high-risk regions | 1 | optimiser.py L2/L3 | experiments |
-| Visualise progression, risk zones, unit movements, containment operations | 1 | app/streamlit_app.py | tests/test_app.py |
-| Compare baseline/optimised under identical initial conditions | 1 | Scenario object shared by all strategies; seeds | test_deterministic_with_same_inputs |
-| 64 × 64 grid, 100 m, 10 minutes | 2 | config/default.yaml, GridSpec, Simulator.step | test_grid_spec_matches_pdf_constraints |
-| Limited resources and operational constraints | 2 | config agents; AgentManager | tests |
-| Mandatory core datasets / supplementary datasets | 2 | `sources.core_source: organiser` switch; DATASETS.md | HOUR12.md |
-| Offline core | 2 | no network calls at runtime; bundled grid/models; Streamlit telemetry off | run with network disabled |
-| Software only | 2 | — | — |
-| Evaluation: data quality; model performance; simulation consistency; allocation efficiency; burned area & containment time; resources & travel; adaptability; technical understanding | 2 | data_quality.json; spread_model_metrics.json; tests; experiments (wind-shift scenarios); METHODS.md | RESULTS.md |
-| Deliverables: platform; reproducible pipeline; interface; quantitative comparison; code + docs (methods, assumptions, limitations) | 2 | repo; README; METHODS; LIMITATIONS | — |
+Status: **Done** = implemented and tested · **Partial** = implemented with a stated limitation · **Depends** = needs organiser data.
+Test names refer to `tests/test_core.py` (core), `tests/test_final.py` (final) and `tests/test_app.py` (app).
+
+| ID | PDF clause (p.) | Implementation | Evidence | Test | Status |
+|---|---|---|---|---|---|
+| PS-1 | Platform that models, predicts and visualises spread over complex terrain (1) | whole repo; real Nilgiris DEM (2006–2423 m) | dashboard; RESULTS.md | app: test_dashboard_runs | Done |
+| PS-2 | Integrate physics simulation, predictive AI, multi-agent coordination, resource optimisation (1) | `runner.advance()` closed loop; `live.IncidentSession` | experiments; live tab | final: test_live_session_matches_batch_runner | Done |
+| PS-3 | Process multi-source environmental data, inconsistencies, reliable environment (1) | `data/adapters.py`, `data/build.py`, `requirements.txt` | reports/data_quality.json, provenance.json, firms_quality.json | core: grid tests; final: test_hour12_inspect_on_synthetic_points | Done |
+| PS-4 | Evaluate strategies against a baseline, measurable improvement (1) | `scripts/run_experiments.py` (5 strategies, paired) | results/experiments_summary.json, RESULTS.md | final: test_end_to_end_all_strategies_same_scenario | Done |
+| TR-1 | Missing values, duplicates, inconsistent measurements, heterogeneous formats, feature engineering, spatio-temporal integration (1) | RasterAdapter (range checks, nearest fill, reprojection, mode/average resampling), PointsAdapter (aliases, de-duplication, confidence filter), FIRMS loader (dedup, confidence, type, bbox), features.py, regional feature builder | data_quality.json, firms_quality.json | core grid tests; final ignition leakage test | Done |
+| TR-2a | Predict ignition probabilities (1) | FIRMS VIIRS fire-activity model (ignition PROXY), `train_ignition_model.py`; monthly AOI maps weight risk Monte Carlo | reports/ignition_model_metrics.json, models/ignition_model_card.json | final: test_ignition_feature_builders_have_no_future_leakage, test_ignition_map_if_trained, test_burn_probability_accepts_ignition_weights | Done (proxy, not verified ignitions; see LIMITATIONS) |
+| TR-2b | Propagation patterns (1) | NDWS LightGBM (1 km, next day, real data) + physics ensemble forecast 10–240 min | spread_model_metrics.json; Command centre forecast table | final: forecast tests | Done |
+| TR-2c | Vulnerable regions (1) | vulnerability = burn probability × (1 + w·exposure); priority zones; settlement alerts | Risk tab; recommendations | final: test_recommendations_are_evidence_backed, test_alert_levels_from_forecast | Done |
+| TR-2d | Changing environmental conditions (1) | live weather change (both runs), L3 replanning, L4 fleet re-evaluation on wind change, scripted wind-shift scenarios | experiments by condition; decision log | final: test_weather_change_applies_to_strategy_and_counterfactual | Done |
+| TR-3 | Physics: elevation, slope, vegetation density, moisture, wind direction, weather (1) | `sim/engine.py` | METHODS §5 | core: downwind, drier/windier, non-burnable, fireline | Done (not calibrated) |
+| TR-4 | Multi-agent: movement constraints, capacity, cooldown (1) | `agents.py` | decision log | core: test_agents_respect_constraints; final: test_reserved_units_are_never_tasked | Done |
+| TR-5 | Resource optimisation prioritising high-risk regions (1) | L2 risk-aware, L3 dynamic, L4 minimum-cost fleet (Pareto, efficiency curve) | experiments; fleet-optimisation panel | final: test_fleet_sweep_choice_meets_target_and_pareto | Done (optimal only within the evaluated set) |
+| TR-6 | Visualise progression, risk zones, unit movements, containment operations (1) | `app/streamlit_app.py` command centre | screenshots in demo | app: test_dashboard_live_controls_and_optimisation | Done |
+| TR-7 | Compare baseline and optimised under identical initial conditions (1) | `Scenario` shared by every strategy + matched counterfactual | experiments.csv | core: determinism; final: test_counterfactual_is_matched_no_suppression_run | Done |
+| DC-0/5 | Datasets provided by organisers; use of core datasets mandatory (2) | `sources.core_source: organiser` switch; Hour-12 scripts | HOUR12.md | final: hour-12 inspect test | Depends (organiser data not yet received; public stand-ins used and labelled) |
+| DC-1/2/3 | 64 × 64 grid, 100 m cells, 10-minute interval (2) | config, GridSpec, Simulator.step | — | core: test_grid_spec_matches_pdf_constraints | Done |
+| DC-4 | Limited resources and operational constraints (2) | fleet limits, capacities, cooldowns, dispatch delay, reserve | — | core + final agent tests | Done |
+| DC-6 | Supplementary datasets allowed (2) | DATASETS.md marks every dataset core / supplementary / used / not used | DATASETS.md | — | Done |
+| DC-7 | Core simulation runs offline (2) | no network at runtime; bundled grid, models, maps; telemetry off | run with network off | all tests run offline | Done |
+| DC-8 | Software only (2) | — | — | — | Done |
+| DC-9 | Specifications come with the data (2) | adapters read specs from files; Hour-12 inspect | HOUR12.md | hour-12 test | Depends |
+| EV-1 | Data preprocessing quality (2) | adapters, quality reports | data_quality.json | as TR-1 | Done |
+| EV-2 | Predictive model performance (2) | NDWS + FIRMS models, baselines, time/official splits | RESULTS.md | — | Done |
+| EV-3 | Simulation consistency (2) | deterministic engine, CFL sub-steps, property tests, live = batch | tests | core + final | Done |
+| EV-4 | Resource allocation efficiency (2) | units deployed, cost, protected ha per cost, Pareto | RESULTS.md | final L4 tests | Done |
+| EV-5 | Burned area and containment time (2) | accounting + containment definitions | RESULTS.md | core: containment test | Done |
+| EV-6 | Resource usage and travel (2) | water, fireline, unit-hours, travel km | RESULTS.md | — | Done |
+| EV-7 | Adaptability (2) | wind-shift scenarios, by-condition table, live weather change, Hour-12 | RESULTS.md | final weather test | Done |
+| EV-8 | Technical understanding (2) | METHODS.md, LIMITATIONS.md | docs | — | Done |
+| DL-1..5 | Working platform, reproducible pipeline, interface, quantitative comparison, code + docs (2) | repo, README (Windows + Linux), scripts, docs | this folder | full suite | Done |
+| EO-1 | Measurable reduction in damage with efficient resource use (2) | L2/L3 reduce affected area vs baseline; L4 keeps most of it with fewer units | RESULTS.md | experiments | Done (simulated outcome, not field-validated) |
+
+Not in the PDF and labelled as team additions: the Hour-12 surprise-dataset workflow, evacuation alerts (simulated),
+the FIRMS region beyond the AOI, unit cost weights.

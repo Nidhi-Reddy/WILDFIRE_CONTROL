@@ -16,3 +16,13 @@
      coordinates and low-confidence rows; `train_ignition_model.py` uses it.
    - Different region → `python scripts/build_grid.py --lon X --lat Y` with rasters covering it.
 4. Missing variables are reported, never invented. Retrain only on our training data, and only if justified.
+5. Source selection is explicit: `config/default.yaml → sources.core_source` is `public` (stand-ins) or `organiser`.
+   The dashboard sidebar and the Data tab show which one is active. Organiser data always takes priority; public
+   layers stay only as supplements, and nothing is filled in for variables the organisers did not provide.
+6. Integration and validation are kept apart: data used for validation is never used to fit, tune or pick thresholds,
+   and the spread model is checked by SHA-256 before validation. After integrating anything, rerun
+   `python -m pytest -q`, `python scripts/run_experiments.py`, `python scripts/demo_incident.py` and
+   `python scripts/make_report.py` so every reported number reflects the new data.
+7. Organiser fire detections (CSV with lat/lon/date/confidence in any column naming) can also retrain the
+   fire-activity model: copy them to `data/raw/firms/` (or point the loader at them) and run
+   `python scripts/train_ignition_model.py`; the time split keeps the last years for testing.

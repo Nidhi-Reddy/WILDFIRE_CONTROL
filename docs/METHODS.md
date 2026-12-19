@@ -114,13 +114,14 @@ estimated parameters and their ranges are in `config/default.yaml`; changing the
 | Unit | Movement | Capability (intensity limit) | Resource | Cooldown |
 |---|---|---|---|---|
 | Ground crew | Dijkstra over Tobler hiking speed × 0.6 off-path; water impassable | build 1 cell of fireline per 20 min; direct attack ≤ 350 kW/m | 6 cells then rest | 30 min rest |
-| Engine | 20 km/h on open (non-forest) terrain ≤ 15° slope or built-up (no road data) | wet line or attack ≤ 1 700 kW/m | 2 000 L, 500 L per cell | 30 min refill + return trip |
+| Engine | 20 km/h on open terrain ≤ 15° slope or built-up; 5 km/h through tree cover ≤ 15° (ESTIMATED estate tracks; no road data) | wet line or attack ≤ 1 700 kW/m | 2 000 L, 500 L per cell | 30 min refill + return trip |
 | Helicopter | straight line 150 km/h | 3×3 drop: extinguish ≤ 4 000 kW/m, wet the rest | 1 000 L per sortie | 20 min turnaround + return |
 
 Intensity limits follow the common fire-suppression interpretation of fireline intensity (hand tools, engines,
 aircraft); exact values are inputs, not validated effectiveness. Units are dispatched 60 min after ignition
 (detection + dispatch delay, estimated). The manager refuses duplicate targets, infeasible actions, unreachable
-paths and work during cooldown; burning cells are impassable for ground units.
+paths and work during cooldown; burning cells are impassable for ground units. Ground units attack a burning cell
+from an adjacent cell (they route to the target and stop one cell short).
 
 Fire phases (separate, `runner.containment`):
 1. **Active fire**: at least one burning cell.
@@ -138,7 +139,7 @@ the horizon and labelled as such.
 | L1 baseline | minimise travel time to a burning perimeter cell (agents in ID order) | feasibility, no duplicates | perimeter, travel times | assignments | O(A · N log N) |
 | L2 risk-aware | maximise Σ value/(eta + work) [ha-eq/h] via Hungarian assignment | feasibility, no duplicates, fire must not arrive before work ends (+10 min margin) | 1-h no-suppression forecast, exposure, perimeter | assignments of idle units | forecast + Dijkstra per agent + O(A·C) |
 | L3 dynamic | as L2, all available units replanned every step | as L2 + hysteresis (switch only if 20% better) | as L2 each step | reassignments | as L2 per step |
-| L4 lookahead | (not built) simulate candidate plans forward | — | — | — | research extension |
+| L4 resource_optimised | minimise fleet cost subject to look-ahead protected area ≥ 90% of the best available fleet | as L3; unused units held in reserve | 3-h look-ahead rollouts of every fleet subset (23 for 3/2/1) | active fleet + L3 assignments | ≈5 s per evaluation; re-evaluated on wind change ≥ 30° or ≥ 3 m/s |
 
 `value = 1 ha × (1 + w_asset × exposed cells within 300 m that the fire would reach)` for line/wet targets, and
 `× number of unburned fuel neighbours` for attack targets. `w_asset` is chosen on tuning seeds only.
@@ -153,3 +154,69 @@ the horizon and labelled as such.
   and extinguish time, exposed built-up cells, water, fireline, unit active hours, travel distance, spread rate,
   computation time. Paired Wilcoxon signed-rank tests against the baseline; wins/losses/ties reported.
 - Simulated outcomes measure the relative value of strategies **inside this model**; they are not real-world validated.
+
+## 9. Final-pass additions (December 2026)
+
+### 9.1 Bugs found and fixed in this pass
+| # | Bug | Effect before | Fix | Evidence |
+|---|---|---|---|---|
+| B1 | `assign()` routed ground units INTO the burning target cell, which is impassable, so every crew/engine direct attack was refused | crews and engines could only build lines/wet ahead; the L1 baseline was effectively "helicopter only" (1.0 unit deployed in all 30 scenarios) | route with the target unblocked, stop one cell short (`agents.py`) | baseline now deploys 3.3 units on average; `test_reserved_units_are_never_tasked`, experiments |
+| B2 | Every newly ignited cell got the HEAD-fire intensity, also on flanks and the back | crews (≤ 350 kW/m) could never attack anywhere; unrealistic | Byram intensity uses the local rate of the front that enters the cell (`engine.py`, `_ignite(rate=…)`) | flank cells 700–1 200 kW/m vs head 2 700+ kW/m in the seed-104 check |
+| B3 | Engines could not enter tree cover at all (68% of the AOI) | engines reached 0–12% of the grid | 5 km/h through gentle tree cover (estimated estate tracks, config `forest_speed_kmh`) | engine reachability 87% |
+| B4 | `burned_ha` in earlier results counted burning + burned cells | ambiguous figure | split into `burned_ha`, `burning_ha`, `affected_ha` (= old meaning) | `test_area_breakdown_no_double_counting` |
+| B5 | FIRMS key passed on the command line (`--key`), visible in shell history / process list | key exposure risk | key only from `FIRMS_MAP_KEY` env var or git-ignored `.env`; never printed; throttling handled | `test_fetch_firms_requires_key_and_never_prints_it` |
+All results in RESULTS.md were regenerated after these fixes; earlier numbers are superseded (git history keeps them).
+
+### 9.2 Short-range forecast (`fireline/forecast.py`)
+Ensemble of the physics simulator from the CURRENT state (firelines and wet cells included), no further suppression,
+24 members (12 while the dashboard is playing). Member 0 is unperturbed; others perturb wind speed (log-normal,
+sd 0.2), wind direction (sd 15°), RH (sd 4 points) and fuel base spread rate R0 (log-normal, sd 0.25). Horizons 10,
+30, 60, 120, 240 min. Output per horizon: per-cell probability, affected area mean / P10 / P90, "likely" (p ≥ 0.7) and
+"possible" (0.3–0.7) area, and a confidence label from the relative P10–P90 spread of NEW area
+(< 0.5 high, < 1.0 medium, else low; a team rule, not a calibrated probability). Weather is held at the current value:
+the forecast does not know scripted future changes. This is distinct from the NDWS model (1 km, next day).
+
+### 9.3 Area accounting (`fireline/accounting.py`) — 1 cell = 1 ha
+Burned (state burned), burning (state burning), affected = burned + burning (mutually exclusive states, no double
+counting), treated = cells ever turned into fireline or wetted. **Protected** = cells affected in the matched
+no-suppression counterfactual at the same time that are still unburned fuel under the strategy and were never treated.
+The counterfactual is the same scenario (same ignition, weather sequence and duration; the simulator is deterministic,
+so no random seed is involved) stepped in lockstep with the strategy run, both in experiments and in the live dashboard
+(a mid-run weather change is applied to both). Net reduction = counterfactual affected − affected (includes treated
+cells; shown for transparency only). Every figure carries its time: "now", "+h min", or "end of run (480 min)".
+
+### 9.4 Level 4 resource-efficient optimisation (`optimiser.ResourceOptimised`, `fleet_sweep`)
+Problem: minimise Σ unit_cost(kind) × n_kind subject to protected_lookahead(fleet) ≥ 0.9 × max over available fleets,
+n_kind ≤ available. Unit costs crew 1, engine 2, helicopter 5 are relative planning weights (assumed). Solution:
+exhaustive evaluation of every fleet subset by 3-h look-ahead simulation (with the L3 planner tasking the active
+units), weather held at its current value. Exhaustive over a small discrete set, so the choice is optimal **only for
+that set, horizon, cost weights and persistence-weather assumption**; it is not a global optimum of the real problem.
+The sweep also returns the Pareto front (no fleet with lower cost and higher protection), a resource-efficiency curve
+(marginal ha per extra cost unit along the front) and what-if rows with one extra unit of each type (to say when
+resources are insufficient). The fleet is re-evaluated when the wind direction changes ≥ 30° or the speed ≥ 3 m/s.
+
+### 9.5 Recommendations and simulated alerts
+`fireline/recommend.py` builds each recommendation from simulation outputs and attaches its evidence: fire head
+direction and expected new area (ensemble), priority zones (connected areas with p ≥ 0.3 by 60 min ranked by expected
+ha + asset weight × exposed cells), current unit tasks (the optimiser's own logged reason), minimum fleet (sweep),
+request-more-units (what-if gain ≥ max(5 ha, 10%)), safety (share of the front above engine capability) and weather
+changes. `fireline/alerts.py` turns the ensemble into SIMULATED settlement alerts (EVACUATE p ≥ 0.5 within 60 min,
+WARNING p ≥ 0.3 within 120 min, WATCH p ≥ 0.1 within 240 min, or fire already in the zone) formatted as CAP 1.2
+fields with status "Exercise". Nothing is sent. Real delivery is an authority function (India: NDMA/C-DOT SACHET
+CAP-based Integrated Alert System, geo-targeted SMS; cell broadcast being added, PIB 30 June 2025).
+
+### 9.6 Fire-activity (ignition proxy) model (`scripts/train_ignition_model.py`)
+Region 76–77 E, 11–12 N on a 0.01° (~1.1 km) grid; label = ≥ 1 nominal/high-confidence VIIRS S-NPP vegetation-fire
+detection (FIRMS standard processing, type 0) in the cell during the month. Features: static terrain and WorldCover
+fractions per cell; month (sin/cos); log detections in the 3×3 neighbourhood in the previous month and previous
+12 months; expanding same-month climatology from previous years only (no future information). Time split:
+train 2014–2021, validation 2022–2023 (model choice, early stopping, threshold), test 2024–2026/09 scored once.
+Baselines: climatology only, logistic regression; main model LightGBM. Applied to the 64×64 AOI with the same
+1 km statistics computed by a moving window on the 100 m layers; the monthly maps weight Monte Carlo ignitions in
+the risk map. If the model is absent, uniform ignitions are used and labelled as the fallback.
+
+### 9.7 Live dashboard
+`fireline/live.IncidentSession` steps the simulator, agents and counterfactual one 10-minute step at a time using
+the same `runner.advance()` as the experiments (tested to give identical results to `run_scenario`). Controls: run,
+pause, +10 min, +1 h, reset, change weather now. All KPI cards, maps, tables and recommendations are computed from
+that session; nothing is pre-recorded.
