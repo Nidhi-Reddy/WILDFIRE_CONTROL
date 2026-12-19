@@ -1,0 +1,131 @@
+tuning:
+  asset_weight  mean_burned_ha  mean_exposed_built
+          0.0           206.6                 2.9
+          2.0           219.8                 2.0
+          5.0           219.9                 2.0
+         15.0           219.9                 2.0 
+chosen asset_weight = 0.0
+                burned_ha  containment_time_min_censored  exposed_built_cells  water_l  fireline_m  agent_active_h  travel_km
+strategy                                                                                                                     
+baseline              6.5                           95.0                  0.0   2000.0         0.0             0.3       13.9
+dynamic               7.0                          130.0                  0.0   3000.0         0.0             0.5       15.6
+no_suppression      296.5                          480.0                  0.0      0.0         0.0             0.0        0.0
+risk_aware            7.0                          130.0                  0.0   3000.0         0.0             0.5       15.6
+{
+ "risk_aware_vs_baseline": {
+  "burned_ha": {
+   "mean_diff_vs_baseline": -29.3,
+   "median_diff": 0.0,
+   "wins": 10,
+   "losses": 5,
+   "ties": 15,
+   "wilcoxon_p": 0.04791259765625
+  },
+  "containment_time_min_censored": {
+   "mean_diff_vs_baseline": -10.333333333333334,
+   "median_diff": 0.0,
+   "wins": 2,
+   "losses": 4,
+   "ties": 24,
+   "wilcoxon_p": 1.0
+  },
+  "exposed_built_cells": {
+   "mean_diff_vs_baseline": -0.26666666666666666,
+   "median_diff": 0.0,
+   "wins": 2,
+   "losses": 1,
+   "ties": 27,
+   "wilcoxon_p": NaN
+  },
+  "water_l": {
+   "mean_diff_vs_baseline": 383.3333333333333,
+   "median_diff": 0.0,
+   "wins": 1,
+   "losses": 11,
+   "ties": 18,
+   "wilcoxon_p": 0.033203125
+  },
+  "fireline_m": {
+   "mean_diff_vs_baseline": 123.33333333333333,
+   "median_diff": 0.0,
+   "wins": 0,
+   "losses": 6,
+   "ties": 24,
+   "wilcoxon_p": 0.03125
+  },
+  "agent_active_h": {
+   "mean_diff_vs_baseline": 1.05,
+   "median_diff": 0.0,
+   "wins": 1,
+   "losses": 14,
+   "ties": 15,
+   "wilcoxon_p": 0.0028319549408299606
+  },
+  "travel_km": {
+   "mean_diff_vs_baseline": 4.159598246137858,
+   "median_diff": 0.49169092776420786,
+   "wins": 3,
+   "losses": 17,
+   "ties": 10,
+   "wilcoxon_p": 0.006389617919921875
+  }
+ },
+ "dynamic_vs_baseline": {
+  "burned_ha": {
+   "mean_diff_vs_baseline": -31.866666666666667,
+   "median_diff": 0.0,
+   "wins": 10,
+   "losses": 5,
+   "ties": 15,
+   "wilcoxon_p": 0.0301513671875
+  },
+  "containment_time_min_censored": {
+   "mean_diff_vs_baseline": -9.0,
+   "median_diff": 0.0,
+   "wins": 2,
+   "losses": 4,
+   "ties": 24,
+   "wilcoxon_p": 1.0
+  },
+  "exposed_built_cells": {
+   "mean_diff_vs_baseline": -0.23333333333333334,
+   "median_diff": 0.0,
+   "wins": 2,
+   "losses": 2,
+   "ties": 26,
+   "wilcoxon_p": NaN
+  },
+  "water_l": {
+   "mean_diff_vs_baseline": 233.33333333333334,
+   "median_diff": 0.0,
+   "wins": 1,
+   "losses": 11,
+   "ties": 18,
+   "wilcoxon_p": 0.03076171875
+  },
+  "fireline_m": {
+   "mean_diff_vs_baseline": 126.66666666666667,
+   "median_diff": 0.0,
+   "wins": 0,
+   "losses": 7,
+   "ties": 23,
+   "wilcoxon_p": 0.015625
+  },
+  "agent_active_h": {
+   "mean_diff_vs_baseline": 1.0611111111111113,
+   "median_diff": 0.0,
+   "wins": 1,
+   "losses": 14,
+   "ties": 15,
+   "wilcoxon_p": 0.0028319549408299606
+  },
+  "travel_km": {
+   "mean_diff_vs_baseline": 3.236895765474748,
+   "median_diff": 0.49169092776420786,
+   "wins": 4,
+   "losses": 16,
+   "ties": 10,
+   "wilcoxon_p": 0.01531219482421875
+  }
+ }
+}
