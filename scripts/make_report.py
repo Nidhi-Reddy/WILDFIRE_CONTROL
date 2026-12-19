@@ -37,7 +37,8 @@ f = path("results/experiments_summary.json")
 if f.exists():
     S = json.load(open(f))
     L.append(f"## 3. Containment strategies (SIMULATED, {S['n_scenarios']} paired scenarios, seeds {S['eval_seeds'][0]}–{S['eval_seeds'][1]-1}, areas at {S['horizon_min']:.0f} min)\n")
-    L.append(f"asset_weight chosen on tuning seeds 0–9: {S['asset_weight']}. Tuning table: " +
+    _ts = S.get("tuning_seeds") or __import__("yaml").safe_load(open(path("config/default.yaml")))["experiments"]["tuning_seeds"]
+    L.append(f"asset_weight chosen on tuning seeds {_ts[0]}–{_ts[1]-1}: {S['asset_weight']}. Tuning table: " +
              "; ".join(f"w={t['asset_weight']}: {t['mean_affected_ha']:.1f} ha, {t['mean_exposed_built']:.1f} exposed cells" for t in S["tuning"]) + "\n")
     L.append("Mean [bootstrap 95% CI]. Affected = burned + burning. Protected = burned in the matched no-suppression run but still unburned, untreated fuel.\n")
     cols = ["affected_ha", "protected_ha", "units_deployed", "resource_cost", "water_l", "agent_active_h", "travel_km", "contained_share"]

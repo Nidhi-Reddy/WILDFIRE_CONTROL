@@ -24,6 +24,7 @@ Nilgiris, real Copernicus DEM + ESA WorldCover). It integrates:
 - **Hazard-aware routing**: routes avoid cells the fire is predicted to reach within 30 min and re-route when the fire blocks them.
 - **Adaption AI** (organiser requirement): grounded AI briefings, Tamil/Kannada/Malayalam alert text, briefing dataset adapted and evaluated on Adaption, offline fallback.
 
+Complete documentation (models, all metrics incl. accuracy, data, simulator, results, Adaption): [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md).
 Results with every number taken from saved outputs: [docs/RESULTS.md](docs/RESULTS.md).
 How to evaluate in 5 minutes: [docs/EVALUATOR_GUIDE.md](docs/EVALUATOR_GUIDE.md).
 Requirement-by-requirement status: [docs/TRACEABILITY.md](docs/TRACEABILITY.md).

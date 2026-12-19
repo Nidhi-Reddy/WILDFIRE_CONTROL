@@ -31,7 +31,7 @@ Chosen for the dashboard: **lightgbm** (higher average precision on the VALIDATI
 
 ## 3. Containment strategies (SIMULATED, 30 paired scenarios, seeds 100–129, areas at 480 min)
 
-asset_weight chosen on tuning seeds 0–9: 0.0. Tuning table: w=0.0: 89.0 ha, 2.0 exposed cells; w=2.0: 92.7 ha, 1.4 exposed cells; w=5.0: 100.8 ha, 1.2 exposed cells; w=15.0: 108.0 ha, 1.6 exposed cells
+asset_weight chosen on tuning seeds 0–19: 0.0. Tuning table: w=0.0: 89.0 ha, 2.0 exposed cells; w=2.0: 92.7 ha, 1.4 exposed cells; w=5.0: 100.8 ha, 1.2 exposed cells; w=15.0: 108.0 ha, 1.6 exposed cells
 
 Mean [bootstrap 95% CI]. Affected = burned + burning. Protected = burned in the matched no-suppression run but still unburned, untreated fuel.
 
@@ -159,36 +159,6 @@ Alert translations: 8 samples (hi, kn, ml, ta), accepted 8; machine translation 
 ## 7. Test suite
 
 ```
-hout_key PASSED [ 34%]
-tests/test_extensions.py::test_adaption_output_accepted_only_if_grounded PASSED [ 36%]
-tests/test_extensions.py::test_fetch_keys_never_in_repo_files PASSED     [ 38%]
-tests/test_extensions.py::test_briefing_dataset_splits_do_not_overlap PASSED [ 40%]
-tests/test_extensions.py::test_routes_avoid_predicted_fire_zone PASSED   [ 43%]
-tests/test_extensions.py::test_weather_change_before_after_comparison PASSED [ 45%]
-tests/test_extensions.py::test_explanations_present_and_consistent PASSED [ 47%]
-tests/test_extensions.py::test_alert_text_accepts_live_alert_objects PASSED [ 50%]
-tests/test_final.py::test_forecast_probabilities_and_monotone_area PASSED [ 52%]
-tests/test_final.py::test_forecast_member0_matches_deterministic_simulator PASSED [ 54%]
-tests/test_final.py::test_forecast_does_not_mutate_live_state PASSED     [ 56%]
-tests/test_final.py::test_area_breakdown_no_double_counting PASSED       [ 59%]
-tests/test_final.py::test_counterfactual_is_matched_no_suppression_run PASSED [ 61%]
-tests/test_final.py::test_protected_mask_cells_are_unburned_untreated_fuel PASSED [ 63%]
-tests/test_final.py::test_enumerate_fleets_count PASSED                  [ 65%]
-tests/test_final.py::test_fleet_sweep_choice_meets_target_and_pareto PASSED [ 68%]
-tests/test_final.py::test_sweep_does_not_mutate_live_session PASSED      [ 70%]
-tests/test_final.py::test_reserved_units_are_never_tasked PASSED         [ 72%]
-tests/test_final.py::test_set_active_fleet PASSED                        [ 75%]
-tests/test_final.py::test_live_session_matches_batch_runner PASSED       [ 77%]
-tests/test_final.py::test_weather_change_applies_to_strategy_and_counterfactual PASSED [ 79%]
-tests/test_final.py::test_projections_ordered PASSED                     [ 81%]
-tests/test_final.py::test_recommendations_are_evidence_backed PASSED     [ 84%]
-tests/test_final.py::test_alert_levels_from_forecast PASSED              [ 86%]
-tests/test_final.py::test_fetch_firms_requires_key_and_never_prints_it PASSED [ 88%]
-tests/test_final.py::test_ignition_feature_builders_have_no_future_leakage PASSED [ 90%]
-tests/test_final.py::test_ignition_map_if_trained PASSED                 [ 93%]
-tests/test_final.py::test_burn_probability_accepts_ignition_weights PASSED [ 95%]
-tests/test_final.py::test_hour12_inspect_on_synthetic_points PASSED      [ 97%]
-tests/test_final.py::test_end_to_end_all_strategies_same_scenario PASSED [100%]
-
-======================== 44 passed in 64.18s (0:01:04) =========================
+.............................................                            [100%]
+45 passed in 56.12s
 ```
