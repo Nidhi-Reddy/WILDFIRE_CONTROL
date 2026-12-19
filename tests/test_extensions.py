@@ -44,11 +44,12 @@ def test_grounding_rejects_invented_numbers(S):
 
 def test_adaption_falls_back_offline_without_key(S, monkeypatch):
     monkeypatch.delenv("ADAPTION_API_KEY", raising=False)
+    monkeypatch.setattr(adaption_ai, "_from_windows_registry", lambda: None)
     if (ROOT / ".env").exists() and "ADAPTION_API_KEY" in (ROOT / ".env").read_text():
         pytest.skip(".env with a key present in this checkout")
     f = incident_facts(S, S.forecast(members=4))
     b = adaption_ai.generate_briefing(f)
-    assert b["source"].startswith("template") and b["grounding"]["ok"] and "not set" in b["note"]
+    assert b["source"].startswith("template") and b["grounding"]["ok"] and "not found" in b["note"]
     a = {"zone": "Z4", "level": "WARNING", "eta_min": 45, "fire_in_zone": False}
     tr = adaption_ai.translate_alert(a, f, "ta")
     assert tr["lang"] == "en" and "[EXERCISE]" in tr["text"] and "45" in tr["text"]
@@ -134,3 +135,25 @@ def test_alert_text_accepts_live_alert_objects(S):
     t = alert_text(al[0], {})
     assert al[0]["zone_id"] in t and "42" in t and "[EXERCISE]" in t
     assert adaption_ai.translate_alert(al[0], {}, "en")["text"] == t
+
+
+def test_env_file_encodings_and_session_key(tmp_path, monkeypatch):
+    """PowerShell `echo ... > .env` writes UTF-16; Notepad may add a BOM; keys may be quoted or `$env:`-prefixed."""
+    from fireline import adaption_ai as a
+    fake = "pt_test_" + "0" * 8
+    for content, enc in ((f"ADAPTION_API_KEY={fake}\n", "utf-16"), (f'ADAPTION_API_KEY="{fake}"\n', "utf-8-sig"),
+                         (f'$env:ADAPTION_API_KEY = "{fake}"\n', "utf-8"), (f"export ADAPTION_API_KEY='{fake}'\n", "utf-8")):
+        p = tmp_path / ".env"
+        p.write_bytes(content.encode(enc))
+        assert a._from_env_file(p) == fake, (content, enc)
+    monkeypatch.delenv("ADAPTION_API_KEY", raising=False)
+    monkeypatch.setattr(a, "ROOT", tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert a.find_key() == (fake, f".env file ({tmp_path / '.env'})")
+    a.set_session_key("pt_typed_x")
+    try:
+        assert a.find_key()[1].startswith("typed")
+    finally:
+        a.set_session_key(None)
+    d = a.key_diagnostics()
+    assert fake not in str(d) and d["key_found"]

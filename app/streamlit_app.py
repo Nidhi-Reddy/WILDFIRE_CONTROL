@@ -158,6 +158,14 @@ def heat(a, title, cs="YlOrRd", zmin=None, zmax=None, unit="", height=420):
 st.sidebar.title("Fireline")
 st.sidebar.caption(f"{cfg['aoi']['name']} · {H}×{W} cells · {grid.cell_m:.0f} m · EPSG:{grid.epsg} · 10-min steps · "
                    f"core data: {cfg['sources']['core_source']}")
+with st.sidebar.expander("Adaption AI key", expanded=not bool(adaption_ai.read_key())):
+    _typed = st.text_input("Paste ADAPTION_API_KEY (kept in memory for this session only, never saved)",
+                           type="password", key="adaption_key_input")
+    if _typed:
+        adaption_ai.set_session_key(_typed)
+    _d = adaption_ai.key_diagnostics()
+    st.caption(f"Key: {'found via ' + _d['source'] if _d['key_found'] else 'not found'} · "
+               f"adaption package: {_d['adaption_package']}")
 with st.sidebar.form("incident"):
     st.subheader("Incident setup")
     c1, c2 = st.columns(2)
@@ -316,6 +324,13 @@ with TABS['Command centre (live)']:
     st.markdown("---")
     st.markdown("### AI incident briefing and multilingual alerts (Adaption AI)")
     _c, _why = adaption_ai.get_client()
+    if _c is None:
+        with st.expander("Why is Adaption AI not connected? (diagnostics, the key is never shown)"):
+            st.json(adaption_ai.key_diagnostics())
+            st.markdown("Fixes (any one): paste the key in the sidebar box **Adaption AI key**; or create a file "
+                        "`.env` in the project folder containing `ADAPTION_API_KEY=pt_live_...`; or in the SAME "
+                        "PowerShell window that runs Streamlit: `$env:ADAPTION_API_KEY = \"pt_live_...\"`. "
+                        "If the package is missing: `python -m pip install adaption`.")
     st.caption(("Adaption AI connected." if _c else f"Adaption AI not available ({_why}): the offline template is used and labelled.")
                + " Numbers always come from the simulation; generated text with any number not in the simulation facts is rejected.")
     b1, b2 = st.columns([1, 1])

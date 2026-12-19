@@ -67,6 +67,16 @@ Streamlit usage statistics are disabled in `.streamlit/config.toml`.
 
 ## Adaption AI (organiser requirement)
 
+**Giving Fireline the key (Windows).** Any one of these works; the dashboard's sidebar shows which one it found.
+1. Easiest: `python -m pip install adaption`, then create `.env` in the project folder (it is git-ignored):
+   `Set-Content -Path .env -Value "ADAPTION_API_KEY=<your key>" -Encoding ascii`
+2. Paste the key into the sidebar box **Adaption AI key** (kept in memory only).
+3. `setx ADAPTION_API_KEY "<your key>"` also works: Fireline reads the Windows user environment directly, so
+   terminals or VS Code windows opened before `setx` are no longer a problem.
+
+If the panel still says "not available", open **Why is Adaption AI not connected?** under the briefing panel: it
+shows where the key was looked for and whether the `adaption` package imports (the key itself is never shown).
+
 ```powershell
 $env:ADAPTION_API_KEY = "<your key>"
 python scripts\build_briefing_dataset.py            # simulated incident briefings: 240 train + 40 hold-out

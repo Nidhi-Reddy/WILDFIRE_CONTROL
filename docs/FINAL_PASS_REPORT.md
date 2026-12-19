@@ -51,4 +51,4 @@ simulated counterfactual, alerts are never sent, organiser core datasets not yet
   (forecast hazard slows routing, re-route or release), weather change with before/after forecast, settlement
   vulnerability table, map-first command-centre tabs, route-safety ablation. Not adopted: re-tuning models on test
   data (leakage), fuel-load constraints (no data), pre-rendered animation (the live map already animates).
-- Tests: 44 pass (reports/test_results.txt).
+- Tests: 45 pass (reports/test_results.txt). Key lookup fixed for Windows (.env in any encoding, setx registry, sidebar field, diagnostics).
