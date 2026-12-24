@@ -3,8 +3,8 @@ AI-powered wildfire prediction, monitoring, spread analysis, and intelligent eme
 # Fireline — Autonomous Wildfire Simulation & Containment Intelligence
 
 https://docs.google.com/presentation/d/1wHvoP2p4jdLE3Xv0C3i4Zb987KtmfHN8/edit?usp=sharing&ouid=109188938836625265671&rtpof=true&sd=true (PPT)
-https://fireline-ai.streamlit.app/ (PROTOTYPE-STREAMLIT)
 
+https://fireline-ai.streamlit.app/ (PROTOTYPE-STREAMLIT)
 
 OOTY HACKS 2026 · Mission 01. A working, offline wildfire decision-support platform on a **64 × 64 grid of
 100 m cells advancing in 10-minute steps**, over a configurable area (default: Parsons Valley – Wenlock Downs,
